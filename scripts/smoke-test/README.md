@@ -2,7 +2,7 @@
 
 `smoke.mjs` drives the café end to end in a fresh headless Chrome and prints one PASS or FAIL line per check: entrance to focus, the three time slots, countdown, pause and the Space shortcut, restoring a session after a refresh, letting the countdown run out and earning a stamp, the returning-visitor entrance, Chinese copy, and the phone drawer. It also checks what the page requested: audio only from R2, no removed files, no failed requests, no console errors, and (on the live site) that analytics and error reporting loaded.
 
-Run it against the live site after every deploy. It is different from `scripts/visual-check/`, which compares two builds state by state to prove a refactor changed nothing.
+Run both checks after each deploy. `smoke.mjs` opens the classic café at `?cafe`. `studio.mjs` checks the default Studio, animation and reduced motion, ASMR presets, focus and break timing, jazz and link validation. It does not play third-party media. Use `scripts/visual-check/` to compare café builds state by state.
 
 Playwright is not a project dependency. Install it once in a scratch folder, copy the script there and run it from it:
 
@@ -10,6 +10,8 @@ Playwright is not a project dependency. Install it once in a scratch folder, cop
 mkdir -p /tmp/cafe-smoke && cd /tmp/cafe-smoke
 npm init -y && npm i playwright-core
 cp <repo>/scripts/smoke-test/smoke.mjs .
+cp <repo>/scripts/smoke-test/studio.mjs .
+node studio.mjs http://localhost:4173/ # omit the URL for production
 node smoke.mjs                         # live site
 node smoke.mjs http://localhost:4173/  # a local `vite preview`
 ```

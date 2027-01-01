@@ -1,0 +1,18 @@
+Outfit   /   西文 · 几何无衬线
+
+适合英文品牌字样和简洁标题。
+
+来源 https://github.com/google/fonts/tree/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/outfit
+仓库提交 ff5f6bca9517e1875f133deba6cc680c1212a936
+收录日期 2026-12-18
+许可文件 OFL.txt（SIL Open Font License 1.1）
+许可原件 https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/outfit/OFL.txt
+许可文件 SHA-256   c676351bf8576b9aba743cd5eaa8c0e7ee0d51f805d720447b4df4ddb6a2e416
+
+以下文件均按原始字节保留，未修改字体。字重、光学尺寸和宽度的数值为字体内置范围。
+
+Outfit[wght].ttf
+Version 1.100;gftools[0.9.27]
+可变轴    wght 100–900
+原文件 https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/outfit/Outfit%5Bwght%5D.ttf
+SHA-256   fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade

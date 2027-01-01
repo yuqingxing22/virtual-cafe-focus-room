@@ -45,12 +45,12 @@ const sliderValue = (label) =>
 
 try {
   // A query string sidesteps the 10-minute cache GitHub Pages puts on index.html.
-  await page.goto(`${BASE}?fresh=${Date.now()}`, { waitUntil: "load" });
+  await page.goto(`${BASE}?cafe&fresh=${Date.now()}`, { waitUntil: "load" });
   const bundle = await page.evaluate(() =>
     [...document.scripts].map((s) => s.src).find((s) => s.includes("/assets/index-"))?.split("/").pop(),
   );
   check("page loads", (await text("h1")).length > 0, `h1 "${await text("h1")}", bundle ${bundle}`);
-  check("privacy and feedback links", (await page.locator(".site-note a").count()) === 2);
+  check("privacy and feedback links", (await page.locator('.site-note a[href="/privacy.html"], .site-note a[href$="/issues"]').count()) === 2);
 
   // Entrance to focus, choosing the morning slot.
   await btn("Step inside").click();

@@ -84,7 +84,7 @@ async function run(vp, lang) {
     await page.locator(".mixer-toggle").click();
   };
 
-  await page.goto(BASE);
+  await page.goto(BASE + "?cafe");
   await shot("entrance");
   await click(L.enter);
   await shot("order");

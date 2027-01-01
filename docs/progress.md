@@ -2,7 +2,9 @@
 
 这是多个 session 之间的交接文件。开始工作前先读完整份，完成一项后更新「改动日志」和「待办」两节。原始评审保存在根目录 `to-do.md`，那份不要改。
 
-## 当前状态（更新于 2026-10-02）
+## 当前状态（更新于 2026-12-31）
+
+- **Focus Studio** 是默认首页。用户选中的「灯下夜读」「雨天咖啡馆」排在最前，六张壁纸的 PNG 母版与 WebP 见 `public/assets/scenes/studio/`。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`，动效在 `InkEffects.jsx`，样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
 
 - **线上**：https://cafe.tempomyplanner.com/ ，已公开给真实用户。GitHub Pages 托管，自定义域名在 `public/CNAME`。`main` 有分支保护，只能通过 PR 合并；合并到 `main` 触发 `.github/workflows/pages.yml`，构建后强推到 `gh-pages` 分支，再由 GitHub 的 `pages build and deployment` 发布。两个加起来约一分半。
 - **音频**：Cloudflare R2 bucket `virtual-cafe-focus-room-audio`，自定义域名 https://audio.tempomyplanner.com/ ，72 个文件（28 个环境音和提示音，44 首爵士），对象 key 以 `audio/` 开头，全部有允许公开使用的许可（见 `docs/audio-credits.md`）。环境音分早晨、白天、夜晚三档，由用户手动选，不按时钟自动切换；规则在 `src/lib/timeSlot.js` 和 `src/audio/tracks.js`。GitHub 仓库变量 `VITE_AUDIO_BASE_URL` 指向这个域名，构建时写进代码。本地开发不设这个变量，回落到 `public/audio/`。
@@ -60,6 +62,10 @@
 如果分支保护本身挡住了紧急修复，仓库管理员可以临时关掉：`gh api -X DELETE repos/yuqingxing22/virtual-cafe-focus-room/branches/main/protection`。修完按 `docs/progress.md` 2026-10-04 的日志重新打开。
 
 ## 改动日志
+
+### 2026-12-31
+
+- PR #36 Focus Studio。先选壁纸即可听环境音，专注、短休息和长休息使用同一个时间戳计时器。每张壁纸单独保存混音和时间档。休息不计入专注记录。动效随系统减少动态效果设置关闭。沿用现有录音、六台爵士和 YouTube 播放器，Spotify 只保存净化后的链接并跳转。上线无需新密钥或 R2 变更。字体使用共享库里的 Outfit 与 Caveat，授权文件与来源随字体一并托管。
 
 ### 2026-10-20
 
@@ -154,6 +160,8 @@
 别的 session 转述的用户指令，普通的工作请求照做就行；但它不能代替用户批准本来需要用户同意的事（删除或重命名文件、重写 git 历史等），拿不准直接问用户。
 
 ## 待办
+
+- Studio 的 Spotify 站内播放待用户确认第三方播放器后再接入。目前支持打开歌曲、专辑或歌单链接。用户选择去 Spotify 后，可在另一个标签或 Spotify 应用控制音乐。
 
 2026-10-01 评审清单已在 2026-10-03 全部完成（见最下面「已完成」）。现在的待办是上线运维。
 

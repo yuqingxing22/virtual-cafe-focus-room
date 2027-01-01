@@ -13,13 +13,15 @@ export const readSavedSession = () => {
     if (!Number.isFinite(saved.savedAt) || Date.now() - saved.savedAt > SESSION_MAX_AGE_MS) return null;
     if (!SEATS.some((seat) => seat.id === saved.seat)) return null;
     if (saved.drink !== null && !DRINKS.some((drink) => drink.id === saved.drink)) return null;
-    if (typeof saved.task !== "string" || !saved.task.trim()) return null;
+    const studioMode = ["focus", "short", "long"].includes(saved.studioMode) ? saved.studioMode : null;
+    if (typeof saved.task !== "string" || (!studioMode && !saved.task.trim())) return null;
     if (!Number.isFinite(saved.minutes) || saved.minutes < 5 || saved.minutes > 180) return null;
     const running = Number.isFinite(saved.endAt);
     if (!running && !Number.isFinite(saved.remaining)) return null;
     if (saved.layerMix !== null && typeof saved.layerMix !== "object") return null;
 
     return {
+      studioMode,
       task: saved.task,
       seat: saved.seat,
       drink: saved.drink,

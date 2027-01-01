@@ -1,7 +1,8 @@
 // Run with node --test scripts/smoke-test/poses.test.mjs. No browser required.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { coffeeCut, pourPose, sipPose, stretchAngle } from "../../src/studio/drawing/breaks.js";
+import { coffeeCut, pourPose, sipPose } from "../../src/studio/drawing/breaks.js";
+import { stretchPose } from "../../src/studio/drawing/stretch.js";
 import { advance, createClock } from "../../src/studio/drawing/camera.js";
 
 test("coffee falls from the spout into the counter mug before the level rises", () => {
@@ -60,15 +61,48 @@ test("shoulders follow the hands and the rim follows the chin through a small no
   assert.deepEqual(sipPose(12),sipPose(0));
 });
 
-test("the stretch pauses upright and changes direction without snapping", () => {
-  let previous = 0;
-  for (let frame = 0; frame <= 720; frame++) {
-    const angle = stretchAngle(frame/30);
-    assert.ok(Math.abs(angle) < Math.PI/20);
-    assert.ok(Math.abs(angle-previous) < .003);
-    if (frame % 360 === 0) assert.equal(angle,0);
-    previous = angle;
+test("both arms reach together without stretching the bones or reversing an elbow", () => {
+  const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const onCanvas = ({x,y,angle}, point) => ({
+    x: x+point.x*Math.cos(angle)-point.y*Math.sin(angle),
+    y: y+point.x*Math.sin(angle)+point.y*Math.cos(angle),
+  });
+  let previous = stretchPose(0);
+  for (let frame = 1; frame <= 720; frame++) {
+    const pose = stretchPose(frame/30);
+    for (const side of ["left","right"]) {
+      const { shoulder, elbow, wrist } = pose[side];
+      assert.ok(Math.abs(distance(shoulder,elbow)-151) < .001);
+      assert.ok(Math.abs(distance(elbow,wrist)-146) < .001);
+      assert.ok(wrist.y < elbow.y && elbow.y < shoulder.y);
+      assert.ok(side === "left" ? elbow.x < shoulder.x : elbow.x > shoulder.x);
+      assert.equal(wrist.y,pose.hands.y);
+      assert.ok(Math.abs(distance(wrist,pose.hands)-40) < .001);
+      for (const joint of ["shoulder","elbow","wrist"]) {
+        const before = onCanvas(previous,previous[side][joint]);
+        const after = onCanvas(pose,pose[side][joint]);
+        assert.ok(distance(before,after) < 1.35);
+      }
+    }
+    assert.ok(pose.left.wrist.x < pose.hands.x && pose.hands.x < pose.right.wrist.x);
+    assert.ok(Math.abs(pose.nod) < .035);
+    assert.ok(Math.abs(pose.angle) < Math.PI/20);
+    assert.ok(Math.abs(pose.angle-previous.angle) < .003);
+    previous = pose;
   }
+});
+
+test("the stretch reaches up before bending, returns to center and loops", () => {
+  const rest = stretchPose(0);
+  for (const start of [0,12]) {
+    const lift = stretchPose(start+1.6);
+    assert.ok(lift.hands.y < rest.hands.y-10 && lift.y < rest.y);
+    assert.ok(lift.angle === 0);
+    assert.ok(stretchPose(start+9.5).angle === 0);
+  }
+  assert.ok(stretchPose(5).angle > 0);
+  assert.equal(stretchPose(5).angle,-stretchPose(17).angle);
+  assert.deepEqual(stretchPose(24),rest);
 });
 
 test("cut immediately both ways and resume the same stroke, even mid-sip", () => {

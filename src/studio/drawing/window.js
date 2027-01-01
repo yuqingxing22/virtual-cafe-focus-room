@@ -25,20 +25,27 @@ export function light(hour) {
   };
 }
 
-export function sky(p, scene, x, y, w, h) {
+export function sky(p, scene, x, y, w, h, panoramic = false) {
   const { ctx, path, oval, wash, place } = p;
   const { sun, time } = scene;
   ctx.fillStyle = wash(y, y + h, sun.top, sun.bottom);
   ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
   ctx.save();
   ctx.globalAlpha *= sun.night;
-  for (const [i, a, b] of [[0,.32,.18],[1,.83,.36],[2,.2,.33],[3,.62,.43],[4,.39,.62],[5,.84,.67]]) {
+  const stars = panoramic
+    ? [[0,.23,.16],[1,.91,.47],[2,.11,.34],[3,.55,.09],[4,.17,.62],[5,.84,.67]]
+    : [[0,.32,.18],[1,.83,.36],[2,.2,.33],[3,.62,.43],[4,.39,.62],[5,.84,.67]];
+  for (const [i, a, b] of stars) {
     const f = 1 + .18 * Math.sin(time * 1.5 + i * 3);
     place(x + w * a, y + h * b, 0, f * (i < 2 ? 1 : .36), () =>
       path("M0 -14Q1 -2 12 0Q1 2 0 14Q-1 2 -12 0Q-1 -2 0 -14", white, 1, white));
   }
   const moon = sun.hour < 7 ? sun.hour + 24 : sun.hour;
-  place(x + w * .68, y + h * (.22 + .058 * Math.cos((moon - 19) * .53)), -.09, w / 390, () => {
+  const altitude = Math.cos((moon - 19) * .53);
+  const [moonX, moonY, referenceWidth] = panoramic
+    ? [.81, .185 + .009 * altitude, 610]
+    : [.68, .22 + .058 * altitude, 390];
+  place(x + w * moonX, y + h * moonY, -.09, w / referenceWidth, () => {
     path("M7 -36C53 -18 30 54 -17 34Q-31 28 -36 14C4 34 26 -12 7 -36Z","#fff0af");
   });
   const f = (time + 2) % 26;
@@ -52,7 +59,13 @@ export function sky(p, scene, x, y, w, h) {
   ctx.save();
   ctx.globalAlpha *= 1 - sun.night;
   const day = clamp((sun.hour - 6) / 13);
-  oval(x + w * (.28 + day * .47), y + h * (.61 - .39 * Math.sin(day * Math.PI)), 32, 32, "#ffdf8d", 4);
+  if (panoramic) {
+    // Follow the arch outside the sweep of the hands.
+    const arc = Math.PI*(day*1.18-.09);
+    oval(x+w*(.5-.424*Math.cos(arc)),y+h*(.401-.34*Math.sin(arc)),22,22,"#ffdf8d",4);
+  } else {
+    oval(x + w * (.28 + day * .47), y + h * (.61 - .39 * Math.sin(day * Math.PI)), 32, 32, "#ffdf8d", 4);
+  }
   for (let k = 0; k < 2; k++) {
     const drift = (time * 4 + 110 + k * w * .62) % (w + 260);
     place(x - 120 + drift, y + h * (.25 + .18 * k), 0, k ? .68 : .91, () =>

@@ -1,6 +1,7 @@
 import { ease, ink, peach, white } from "./pen.js";
 import { reader, steam } from "./reader.js";
 import { arch, butter, chair, livingRoom, plant } from "./room.js";
+import { stretch } from "./stretch.js";
 
 export const coffeeCut = 10;
 
@@ -122,19 +123,6 @@ function pour(p, pose) {
     Q${ex+76} ${ey+48} ${ex+42} ${ey-55} L${wx+31} ${wy-22}
     Q${wx-13} ${wy-17} ${wx-33} ${wy+23}Z`,white,5);
   path(`M${wx-25} ${wy+40} q19 -38 70 -44`,null,4);
-}
-
-// Straight back view for the stretch.
-function backView({path,oval,place}, angle = 0) {
-  oval(0,0,75,79,ink);
-  path("M-76 -2C-76 -107 77 -107 76 -2L64 -1C62 -90 -63 -90 -64 0Z",white,4);
-  oval(-73,14,15,27,white,4);
-  oval(73,14,15,27,white,4);
-  path("M-33 65Q-5 28 31 65L26 86H-29Z",peach,4);
-  place(0,65,-angle*.76,1,()=>{
-    path("M-31 20C-18 -22 28 -13 34 29C39 71 61 128 12 134C-47 141 -40 79 -31 20Z",ink);
-    path("M10 38q13 16 11 41M-23 51l-1 20",null,3,white);
-  });
 }
 
 // Both earpieces are visible from behind. Keep the nape inside the collar
@@ -259,36 +247,6 @@ function upperBody(p,t,pose) {
 function sip(p, scene) {
   livingRoom(p,scene,false);
   chair(p,()=>drink(p,scene.time-coffeeCut));
-}
-
-// Both feet and the waist stay planted. The cuffs, clasped fingers and
-// shoulders share one arc. Hold upright for a breath between sides.
-export function stretchAngle(t) {
-  const s = t % 24;
-  const bend = (delay) => ease((s-delay)/3)-ease((s-delay-4.6)/3.2);
-  return .155*(bend(1.6)-bend(13.6));
-}
-
-function stretch(p,scene) {
-  const { path, oval, place } = p;
-  livingRoom(p,scene,true);
-  oval(605,1134,266,62,butter);
-  path("M497 940L473 1095Q402 1147 462 1147L533 1148L564 940ZM638 944L662 1146H739Q794 1146 722 1094L710 949Z",white,5);
-  path("M480 1058q37 11 65 2M654 1060q34 7 64 -1");
-  path("M533 668L462 962Q568 1009 734 963L675 667Z",ink);
-  const angle = stretchAngle(scene.time);
-  place(604,683,angle,1,()=>{
-    // Joined arms, back and hem, with the hands already above the head.
-    path("M-77 -8Q-65 -74 -106 -182C-124 -248 -145 -347 -76 -422L-38 -390Q-81 -296 -31 -245H35Q75 -285 39 -398L86 -416Q145 -300 102 -176Q65 -78 82 -15Q85 30 0 26Q-77 29 -77 -8Z",white,5);
-    path("M-76 -421Q-57 -469 -28 -473C-12 -475 33 -462 43 -458L57 -431Q17 -435 -9 -436Q-30 -433 -40 -391Z",white,5);
-    path("M44 -392L21 -435C4 -441 -4 -462 -44 -468Q-67 -473 -51 -487Q-37 -508 -21 -501Q-6 -516 19 -494Q63 -471 86 -414Z",white,5);
-    path("M-59 -481q23 -8 45 10M-47 -491q18 -5 41 10",null,3.6);
-    path("M-63 -440Q-40 -459 -4 -477C20 -489 45 -458 30 -447Q12 -430 -23 -424L-39 -394L-74 -419",white,5);
-    path("M-5 -463l23 -11M4 -453l24 -13M12 -443l18 -11",null,3.4);
-    path("M-76 -422l38 30M40 -395l48 -22M-85 -397l35 27M49 -374l45 -23M-72 -129l18 27M50 -89Q34 -41 -32 -27",null,4);
-    path("M-31 -216L-31 -246H31V-216Q-2 -201 -31 -216Z",white,5);
-    place(0,-267,0,1,()=>backView(p,angle));
-  });
 }
 
 export function drawBreak(p,scene,kind) {

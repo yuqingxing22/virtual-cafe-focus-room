@@ -4,7 +4,7 @@
 
 ## 当前状态（更新于 2026-12-31）
 
-- **Focus Studio** 是默认首页。两个内置场景 06、05 的名称仅用于辅助阅读，桌面用前后箭头切换。图源见 `public/assets/scenes/studio/`，早期作品保留归档。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`。其中 `InkEffects.jsx` 管理 Pixi 动画和切镜，`drawing/` 绘制窗景、人物、小猫和休息场景。样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
+- **Focus Studio** 是默认首页。两个内置场景 06、05 的名称仅用于辅助阅读，桌面用前后箭头切换。图源见 `public/assets/scenes/studio/`，早期作品保留归档。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`。其中 `InkEffects.jsx` 管理 Pixi 动画和切镜，`drawing/` 绘制窗景、人物和小猫。`room.js` 画客厅，`breaks.js` 负责冲咖啡、坐下喝咖啡和窗边伸展。样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
 
 - **线上**：https://cafe.tempomyplanner.com/ ，已公开给真实用户。GitHub Pages 托管，自定义域名在 `public/CNAME`。`main` 有分支保护，只能通过 PR 合并；合并到 `main` 触发 `.github/workflows/pages.yml`，构建后强推到 `gh-pages` 分支，再由 GitHub 的 `pages build and deployment` 发布。两个加起来约一分半。
 - **音频**：Cloudflare R2 bucket `virtual-cafe-focus-room-audio`，自定义域名 https://audio.tempomyplanner.com/ ，72 个文件（28 个环境音和提示音，44 首爵士），对象 key 以 `audio/` 开头，全部有允许公开使用的许可（见 `docs/audio-credits.md`）。环境音分早晨、白天、夜晚三档，由用户手动选，不按时钟自动切换；规则在 `src/lib/timeSlot.js` 和 `src/audio/tracks.js`。GitHub 仓库变量 `VITE_AUDIO_BASE_URL` 指向这个域名，构建时写进代码。本地开发不设这个变量，回落到 `public/audio/`。
@@ -64,6 +64,8 @@
 ## 改动日志
 
 ### 2026-12-31
+
+- PR #45 调整两张书桌的头部姿势，专注时视线落在纸面，肩颈保持相连。短休息先手冲 10 秒，随后切到扶手椅，每 12 秒轻抿一口。长休息双脚固定，头、手臂和躯干一起小幅侧伸，24 秒一轮。客厅拱窗沿用本地时间，猫留在软垫上。收笔后切特写，取消两幅人物叠化，结束后仍需确认返回。关闭动画时用静帧。构建、桌面及 390px 浏览器流程、两张书桌和三段休息动作共 1,836 帧的局部轮廓检查已通过。
 
 - Studio 手绘动画重画，按用户确认的分镜取消起身、走动和倒放回座。两间工作室都保持低头写字，头颈与衣领连成一个轮廓，`src/studio/drawing/writing.js` 负责手指、笔尖、袖口与纸面笔迹。小猫始终背向镜头，在固定位置伸爪、趴下、歇息、抬耳和卷尾。`camera.js` 负责收笔、杯口和窗台特写、拉远及确认返回后的笔尖特写。休息时长和确认逻辑沿用前版。`InkStill.jsx` 为加载、缩略图和减少动态效果绘制同一套姿势。构建和浏览器检查覆盖桌面、390px 手机、两张壁纸、两种休息、刷新恢复、手动返回和静帧。
 
@@ -176,6 +178,8 @@
 别的 session 转述的用户指令，普通的工作请求照做就行；但它不能代替用户批准本来需要用户同意的事（删除或重命名文件、重写 git 历史等），拿不准直接问用户。
 
 ## 待办
+
+- 调整休息姿势或时长时用 `node --test scripts/smoke-test/poses.test.mjs` 核对水流、杯沿、侧伸和中途返回。轮廓变动后还需检查杯口与下巴的相切位置、双手与袖口、衣摆和猫耳循环接缝。
 
 - 将来新增内置动态壁纸时，为每张图单独校准 1254 × 1254 画布里的窗框、座位、落笔处和小猫的固定位置，并核对特写和静帧。小猫保留背影，避免在动作途中切换朝向。个人照片保持原样，确认回到专注后恢复。
 

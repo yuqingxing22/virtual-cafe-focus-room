@@ -1,9 +1,9 @@
 import { ink, peach, white } from "./pen.js";
 
 // Rear three-quarter view. Hair, cheek, nape and neckline stay on one axis.
-// The cup passes behind this silhouette as it approaches the hidden mouth.
-export function reader({ path, oval, place }, x, y, scale) {
-  place(x,y,0,scale,()=>{
+// Keep the chin and hairline together during a small nod.
+export function reader({ path, oval, place }, x, y, scale, pitch = 0) {
+  place(x,y,pitch,scale,()=>{
     path("M-79 29Q-81 90 -44 94L-33 113Q31 140 75 102Q56 85 55 46Z",white);
     path("M28 131Q59 125 78 109",null,3.2);
     path("M-96 10C-106 -48 -60 -106 4 -98C75 -96 113 -38 99 20Q85 80 8 82Q-82 85 -96 10Z",ink);

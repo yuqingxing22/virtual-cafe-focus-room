@@ -4,28 +4,47 @@ import test from "node:test";
 import { coffeeCut, pourPose, sipPose, stretchAngle } from "../../src/studio/drawing/breaks.js";
 import { advance, createClock } from "../../src/studio/drawing/camera.js";
 
-test("the kettle clears the filter and pours inside the opening", () => {
-  let previous = pourPose(0).tip;
+test("coffee falls from the spout into the counter mug before the level rises", () => {
+  let previous = pourPose(0);
+  assert.equal(previous.filled,0);
   for (let frame = 0; frame <= coffeeCut*30; frame++) {
-    const { tip: [x,y], start, end } = pourPose(frame/30);
-    assert.ok(y < 758 && start <= end);
-    if (end > start) assert.ok(x > 404 && x < 554);
-    assert.ok(Math.hypot(x-previous[0],y-previous[1]) < 2);
-    previous = [x,y];
+    const pose = pourPose(frame/30);
+    const { tip: [x,y], top, bottom, surface, filled } = pose;
+    assert.ok(y < 840 && y <= top && top <= bottom);
+    assert.ok(filled >= previous.filled && surface <= previous.surface);
+    if (bottom > top) {
+      assert.ok(Math.abs(x - 479) < 45);
+      if (top > y) assert.ok(top >= previous.top);
+    }
+    if (filled > previous.filled) assert.ok(bottom > surface && bottom > 870);
+    assert.ok(Math.hypot(x-previous.tip[0],y-previous.tip[1]) < 2);
+    previous = pose;
   }
-  assert.deepEqual(previous,pourPose(0).tip);
+  assert.equal(previous.filled,1);
+  assert.equal(previous.top,previous.bottom);
+  assert.deepEqual(previous.tip,pourPose(0).tip);
 });
 
-test("the mug stays outside the chin and pivots at the lip through the sip", () => {
+test("shoulders follow the hands and the rim follows the chin through a small nod", () => {
   let previous = sipPose(0);
+  assert.ok(sipPose(2).shoulders === 0);
+  assert.ok(sipPose(2).y < previous.y);
+  assert.ok(sipPose(2.4).shoulders < 0);
+  assert.equal(sipPose(2.4).pitch,0);
+  assert.ok(sipPose(4).pitch < sipPose(4.8).pitch);
   for (let frame = 0; frame <= 360; frame++) {
-    const {x,y,a} = sipPose(frame/30);
-    const edge = [x + 43*Math.cos(a), y + 43*Math.sin(a)];
-    // Contact point on the outside of the cheek, including the ink stroke.
-    assert.ok(edge[0] <= 750);
-    if (a > 0) assert.ok(Math.hypot(edge[0]-749,edge[1]-573) < .01);
+    const pose = sipPose(frame/30);
+    const {x,y,a,headX,headY,pitch,shoulders,rise} = pose;
+    // Express the rim in the head's moving coordinate system.
+    const dx = x + 43*Math.cos(a) - headX, dy = y + 43*Math.sin(a) - headY;
+    const u = dx*Math.cos(pitch) + dy*Math.sin(pitch);
+    const v = dy*Math.cos(pitch) - dx*Math.sin(pitch);
+    assert.ok(u <= -76);
+    if (frame >= 120 && frame <= 168) assert.ok(Math.hypot(u+77,v-66) < .01);
+    assert.ok(Math.abs(shoulders) < .025 && Math.abs(pitch) < .06 && Math.abs(rise) < 5);
+    assert.ok(Math.abs(pitch-previous.pitch) < .004);
     assert.ok(Math.hypot(x-previous.x,y-previous.y) < 3.1);
-    previous = {x,y};
+    previous = pose;
   }
   assert.deepEqual(sipPose(12),sipPose(0));
 });

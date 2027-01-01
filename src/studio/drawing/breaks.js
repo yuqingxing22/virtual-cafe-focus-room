@@ -14,7 +14,7 @@ function counter(p, scene) {
   path("M71 1042L70 1172M110 1042V1171M608 1041V1172M72 1005H1084V1041H67Q39 1041 48 1018Q51 1005 72 1005Z",white,5);
   oval(381,1105,16,16,butter);
   plant(p,204,1002,1);
-  place(322,1002,0,.92,()=>{
+  place(305,1002,0,.92,()=>{
     path("M-42 -148Q-53 -115 -47 -11Q-37 8 44 -5Q51 -104 41 -148Z",white,5);
     path("M-45 -143L-46 -166Q-16 -177 46 -166V-144Q4 -131 -45 -143Z",butter);
     for (const [x,y] of [[-25,-24],[-4,-25],[21,-25],[0,-48],[-24,-46],[22,-47],[-9,-68],[11,-71]]) {
@@ -23,41 +23,82 @@ function counter(p, scene) {
   });
 }
 
-function cup({path,oval,wash}, open) {
+function cup({path,oval,wash}, held) {
   path("M-38 13C-83 -9 -78 61 -35 54L-34 43C-65 50 -68 9 -38 24Z",peach);
   path("M-43 0L-37 73Q-32 90 28 81Q40 81 43 0Z",wash(0,85,"#ffbfb0",peach),5);
-  oval(0,0,43,9,white);
-  if (open) oval(0,2,37,5,"#593731",0);
+  oval(0,0,43,held ? 9 : 15,white);
+  if (held) oval(0,2,37,5,"#593731",0);
 }
 
-// Kettle pose and the free surface are in the same coordinates. Once the
-// wrist levels off, the last water falls away instead of travelling back up.
+// The counter cup has a deeper ellipse than the one seen from the chair.
+const mug = { x: 479, y: 870, scale: 1.6 };
+const coffee = "#623e2d";
+
 export function pourPose(time) {
   const tilt = ease((time-1.1)/2.2) - ease((time-5.55)/2.2);
   const angle = .113 - .156*tilt;
-  const x = 756 + 9*Math.sin((time-2)*1.5)*tilt;
+  const x = 736 + 9*Math.sin((time-2)*1.5)*tilt;
   const y = 606 - 13*tilt;
   const at = (u,v) => [x+u*Math.cos(angle)-v*Math.sin(angle), y+u*Math.sin(angle)+v*Math.cos(angle)];
+  const tip = at(-270,88);
+  const start = ease((time-6.48)/.28);
+  const end = ease((time-2.28)/.28);
+  const filled = ease((time-2.56)/4);
+  const surface = mug.y + 40 - 20*ease((time-2.56)/.64) - 18*filled;
+  // The leading and trailing edges fall in the same direction. Once the
+  // stream detaches, let the tail fall while the kettle is already lifting.
+  const depth = surface + 7 - tip[1];
   return {
-    x,y,angle, tip: at(-270,88), cuff: at(64,34),
-    start: ease((time-6.48)/.18), end: ease((time-2.28)/.19),
+    x,y,angle,tip,cuff: at(64,34),filled,surface,
+    top: tip[1] + start*depth, bottom: tip[1] + end*depth,
   };
+}
+
+function fillMug(p, time, pose) {
+  const { path, oval, place, ctx } = p;
+  const { tip:[tx], top, bottom, surface, filled } = pose;
+  const { x,y,scale } = mug;
+  place(x,y,0,scale,()=>cup(p,false));
+
+  // Start below the visible lip. Both the liquid and the last drop must
+  // disappear behind the near wall of the mug, never over its front.
+  const rx = 40*scale, ry = 12.4*scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.clip();
+  oval(x,surface,64,19,coffee,0);
+  ctx.restore();
+  if (bottom > top) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx,ry,0,0,Math.PI);
+    ctx.lineTo(x-rx,0);
+    ctx.lineTo(x+rx,0);
+    ctx.clip();
+    path(`M${tx} ${top}Q${tx-3} ${(top+bottom)/2} ${tx} ${bottom}`,null,7,coffee);
+    if (bottom >= surface) {
+      ctx.globalAlpha *= ease((bottom-surface)/7)*ease((bottom-top)/30);
+      oval(tx,surface,12+2*Math.sin(9*time),3.5,null,2.6,"#e6aa76");
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.globalAlpha *= filled*.72;
+  steam(p,x-17,y-28,time);
+  ctx.restore();
 }
 
 function pour(p, time) {
   const { path, place, oval } = p;
-  const { x,y,angle,tip:[tx,ty],cuff:[cx,cy],start,end } = pourPose(time);
-  path("M425 869Q478 860 533 869V885Q483 898 425 885Z",white,5);
-  oval(479,770,82,12,white);
-  if (end > start) {
-    const a = ty + start*(774-ty), b = ty + end*(774-ty);
-    path(`M${tx} ${a}Q${tx-4} ${(a+b)/2} ${tx+1} ${b}`,null,4.2);
-    if (end === 1) oval(tx,774,7+2*Math.sin(8*time),2,null,2.5,"#ab6949");
-  }
-  path("M398 770L444 872Q479 882 514 872L560 770Q485 793 398 770Z",white,4.7);
-  path("M443 802l18 43M480 806v40M514 802l-14 42",null,3.6);
-  // Far sleeve goes behind the body. The wrist is a shared point on the grip.
-  path(`M${cx-17} ${cy+30}L${cx+16} ${cy-43}Q900 593 993 770L929 829Q842 777 ${cx-17} ${cy+30}Z`,white,5);
+  const pose = pourPose(time);
+  const { x,y,angle,cuff:[cx,cy] } = pose;
+  fillMug(p,time,pose);
+  // The pouring arm is the left arm in this rear view. Its cuff follows
+  // the grip, while the bend in the elbow stays alongside the ribs.
+  path(`M${cx-21} ${cy+17}Q744 769 782 822Q824 884 900 800
+    L925 634Q885 591 ${cx+18} ${cy-35}Z`,white,5);
+  path("M785 805l9 -12",null,4);
   place(x,y,angle,1,()=>{
     const metal="#585657";
     path("M-100 1Q-48 -73 13 -7Q75 64 -37 80L-40 61Q47 51 -6 0Q-47 -33 -83 17Z",ink);
@@ -71,39 +112,75 @@ function pour(p, time) {
   });
 }
 
+// The same rear silhouette at the sideboard and at the window. The
+// individual poses supply the collar and the angle of the shoulders.
+function backView({path,oval,place}, angle = 0) {
+  oval(0,0,75,79,ink);
+  path("M-76 -2C-76 -107 77 -107 76 -2L64 -1C62 -90 -63 -90 -64 0Z",white,4);
+  oval(-73,14,15,27,white,4);
+  oval(73,14,15,27,white,4);
+  path("M-33 65Q-5 28 31 65L26 86H-29Z",peach,4);
+  place(0,65,-angle*.76,1,()=>{
+    path("M-31 20C-18 -22 28 -13 34 29C39 71 61 128 12 134C-47 141 -40 79 -31 20Z",ink);
+    path("M10 38q13 16 11 41M-23 51l-1 20",null,3,white);
+  });
+}
+
 function brew(p, scene) {
   const {path,place} = p;
   counter(p, scene);
-  place(479,890,0,1.34,()=>cup(p,false));
   pour(p,scene.time);
-  path("M769 1068L753 1175H1142L1117 1060Z",ink);
-  path("M807 805Q785 654 922 568Q1076 517 1144 698Q1213 829 1167 1070Q1071 1170 753 1091Z",white,5);
-  path("M698 948Q631 920 571 985Q562 1004 601 999Q653 995 700 1001Z",white,5);
-  path("M580 985Q600 966 633 970M586 998Q595 982 623 982",null,4);
-  path("M948 663Q838 649 804 872L701 920Q674 956 695 1015C901 1101 1010 1044 1003 800",white,5);
-  path("M803 871l24-16M708 925q-16 47 1 92M947 682q21 20 25 54M1111 1004l11 -27",null,4);
-  reader(p,950,409,1.52);
+  path("M820 1043L805 1175H1159L1128 1040Z",ink);
+  path("M1062 581C1180 591 1195 747 1191 869Q1189 961 1076 943Z",white,5);
+  path(`M897 556Q958 540 1034 556Q1124 572 1147 671Q1143 847 1159 1000
+    Q1173 1049 1144 1080Q1012 1124 811 1081Q784 1061 804 1000
+    Q828 864 817 807Q778 753 825 627Q840 581 897 556Z`,white,5);
+  path("M816 807q17 -53 12 -105M1146 708q-14 -50 -33 -67M1128 686l-14 -19M819 1022l20-51M1112 990l7 25M811 1051Q844 1062 905 1065",null,4);
+  path("M908 482L902 562Q957 601 1035 562L1021 480Z",white,5);
+  path("M896 572Q962 620 1041 573",null,4);
+  place(968,391,0,1.79,()=>backView(p));
+  path("M893 330l-10 17M900 337l-4 8M1034 439l12 -8",null,3,white);
 }
 
 export function sipPose(t) {
   const phase = t%12;
   const lift = ease((phase-1.8)/2.2)-ease((phase-5.6)/2.55);
   const tilt = ease((phase-4)/.8)-ease((phase-5)/.6);
-  // Rotate about the right edge of the mug, exactly where the lip meets it.
-  const lipX = 685 + 64*lift - 12*lift*(1-lift);
-  const lipY = 682 - 109*lift;
+  // The hands lead. The shoulders follow and the chin dips a moment later.
+  // Ease the head up a little as the cup tilts, then settle after the hands.
+  const lean = ease((phase-2.1)/1.9)-ease((phase-5.95)/2.65);
+  const nod = ease((phase-2.5)/1.5)-ease((phase-5.9)/1.95);
+  const shoulders = -.022*lean;
+  const rise = -3.5*lean - 1.4*Math.sin(phase*Math.PI/3);
+  const pitch = -.055*nod + .042*tilt;
+  // Head rotates around the collar (826,615) in upper-body coordinates.
+  const c = Math.cos(pitch), s = Math.sin(pitch);
+  const headX = 826 + 108*s, headY = 615 - 108*c;
+  const mouthX = headX - 77*c - 66*s;
+  const mouthY = headY - 77*s + 66*c;
+  const lipX = 685 + (mouthX-685)*lift - 12*lift*(1-lift);
+  const lipY = 682 + (mouthY-682)*lift;
   const a = .28*tilt;
   const x = lipX - 43*Math.cos(a), y = lipY - 43*Math.sin(a);
-  return { x,y,a,lipX,lipY, wristX:x-14*Math.cos(a)-80*Math.sin(a),
+  return { x,y,a,lipX,lipY,headX,headY,pitch,shoulders,rise, wristX:x-14*Math.cos(a)-80*Math.sin(a),
     wristY:y-14*Math.sin(a)+80*Math.cos(a) };
 }
 
 function drink(p,t) {
-  const {path,place,ctx} = p;
-  const {x,y,a,wristX:wx,wristY:wy} = sipPose(t);
+  const {path,place} = p;
+  const pose = sipPose(t);
   path("M526 942Q564 741 622 734C679 713 685 747 777 827L866 978L570 973Z",ink);
   path("M490 980Q535 961 550 882Q594 884 602 933L576 984Q573 1016 512 1017Q449 1010 490 980Z",white,5);
   path("M479 1006Q543 1009 589 916L645 917L617 987C608 1035 457 1055 479 1006Z",white,5);
+  // Rotate the entire upper body around the seated hip. Legs stay put.
+  place(838,966+pose.rise,pose.shoulders,1,()=>{
+    place(-838,-966,0,1,()=>upperBody(p,t,pose));
+  });
+}
+
+function upperBody(p,t,pose) {
+  const {path,place,ctx} = p;
+  const {x,y,a,headX,headY,pitch,wristX:wx,wristY:wy} = pose;
   path("M742 702Q763 625 827 603C916 575 1003 668 958 923L838 996Q739 969 721 889Z",white,5);
   path("M883 649l28 25M729 876l24 40",null,4);
   place(x,y,a,1,()=>{
@@ -124,7 +201,7 @@ function drink(p,t) {
     Q${ex-71} ${ey+14} ${ex-27} ${ey+17}
     Q${ex+64} ${ey+34} 843 750`, white,5);
   path(`M${wx+36} ${wy-15}q-36 2 -54 42M${ex-5} ${ey-88}l-4 25M800 704q12 10 18 29`, null,4);
-  reader(p,826,507,1);
+  reader(p,headX,headY,1,pitch);
 }
 
 function sip(p, scene) {
@@ -158,15 +235,7 @@ function stretch(p,scene) {
     path("M-5 -463l23 -11M4 -453l24 -13M12 -443l18 -11",null,3.4);
     path("M-76 -422l38 30M40 -395l48 -22M-85 -397l35 27M49 -374l45 -23M-72 -129l18 27M50 -89Q34 -41 -32 -27",null,4);
     path("M-31 -216L-31 -246H31V-216Q-2 -201 -31 -216Z",white,5);
-    oval(0,-267,75,79,ink);
-    path("M-76 -269C-76 -374 77 -374 76 -269L64 -268C62 -357 -63 -357 -64 -267Z",white,4);
-    oval(-73,-253,15,27,white,4);
-    oval(73,-253,15,27,white,4);
-    path("M-33 -202Q-5 -239 31 -202L26 -181H-29Z",peach,4);
-    place(0,-202,-angle*.76,1,()=>{
-      path("M-31 20C-18 -22 28 -13 34 29C39 71 61 128 12 134C-47 141 -40 79 -31 20Z",ink);
-      path("M10 38q13 16 11 41M-23 51l-1 20",null,3,white);
-    });
+    place(0,-267,0,1,()=>backView(p,angle));
   });
 }
 

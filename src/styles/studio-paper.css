@@ -1,133 +1,111 @@
-/* Letterpress stock and a strip of translucent tape. */
-.studio {
-  --fiber: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' width='140' height='140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence baseFrequency='.69' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.14'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23grain)' d='M0 0h140v140H0z'/%3E%3C/svg%3E");
-  --note-face: Caveat, Notebook, "PingFang SC", cursive;
-  overflow: clip;
-}
-.studio-clock::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  rotate: 1.8deg;
-  background: var(--fiber), linear-gradient(166deg, #fffefa 78%, #f7f4ed);
-  box-shadow: 0 1px 1px #432e121a, 0 4px 12px #492d1010, 5px 22px 36px -16px #61483124;
-  border-radius: 4px 6px 8px 3px;
-}
-.tape, .tool-panel[data-tool=journal] > div::before {
-  position: absolute;
-  width: 31%;
-  height: 42px;
-  top: -18px;
-  left: 35%;
-  rotate: -5deg;
-  background: var(--fiber), repeating-linear-gradient(60deg, transparent 0 9px, #fff6 9px 11px), var(--accent);
-  opacity: .78;
-  clip-path: polygon(0 0, 100% 1%, 98% 16%, 100% 28%, 98% 40%, 100% 50%, 98% 64%, 100% 75%, 98% 87%, 100% 100%, 0 99%, 2% 85%, 0 70%, 2% 55%, 0 40%, 2% 24%);
-}
-.clock-flower { position: absolute; left: -4%; top: 13%; rotate: -15deg; filter: drop-shadow(0 2px 1px #2a25231c); }
-.clock-flower::after { content: ""; position: absolute; left: 37%; top: 33%; border: 2px solid; border-radius: 47%; width: 10px; height: 10px; background: #ffe380; }
+/* The timer floats on the illustration. Only a full-bleed photo needs a reading surface. */
 .studio .timer-fold {
-  position: absolute; inset: 14px 9px auto auto; color: var(--muted);
-  border-radius: 42px; width: 38px; height: 38px; display: grid; place-items: center;
+  position: absolute; inset: 12px 12px auto auto; color: var(--muted);
+  border-radius: 40px; width: 36px; height: 36px; display: grid; place-items: center;
+  transition: opacity .18s, background-color .18s;
 }
-.studio .timer-fold:hover { background: var(--wash); }
-.studio-clock[data-small=true]::before, .studio-clock[data-small=true] > :not(.timer-fold) { display: none; }
+.studio .timer-fold:hover { background: #50505c0e; }
+@media (hover: hover) and (pointer: fine) {
+  .studio-clock[data-small=false]:not(:hover, :focus-within) .timer-fold { opacity: 0; }
+}
+.studio-clock[data-small=true] > :not(.timer-fold) { display: none; }
 .studio-clock[data-small=true] { padding: 0; }
 .studio-clock[data-small=true] .timer-fold {
-  position: static; width: auto; padding: 8px 15px; height: auto;
-  display: flex; gap: 10px; font: 24px Faculty; color: var(--ink); background: #fffefaed; box-shadow: var(--lift);
+  position: static; width: auto; padding: 9px 18px; height: auto;
+  display: flex; gap: 9px; font-size: 21px; color: var(--ink);
 }
-.studio:lang(zh) :is(.clock-modes button,.timer-actions .studio-button,.studio-task input,.tool-heading h2,.studio-sheet h2) {
-  font-family: Outfit, Notebook, system-ui;
-  font-weight: 400;
-}
-.studio .clock-modes button[aria-pressed=true] { color: var(--ink); }
-.studio .timer-actions .studio-button { background: #242221; color: #fffef9; font-size: 20px; }
-.studio .timer-actions .studio-button svg { color: var(--accent); width: 23px; }
-.studio .timer-actions .studio-button:hover { background: #393532; }
-.studio .timer-actions .ink-icon { background: var(--accent); }
-.timer-tuner { text-align: center; }
-.timer-tuner output { display: block; font: 56px/1.15 Faculty; }
-.timer-tuner output small { font: 20px var(--note-face); }
-.timer-tuner input {
-  width: 100%; height: 49px; margin: 10px 0;
-  appearance: none; cursor: ew-resize;
-  background: repeating-linear-gradient(90deg, #514843a3 0 1px, transparent 1px 5%) center / 100% 27px no-repeat,
-              repeating-linear-gradient(90deg, #948c858c 0 1px, transparent 1px 1%) center / 100% 13px no-repeat;
-}
-.timer-tuner input::-webkit-slider-thumb {
-  appearance: none; width: 14px; height: 42px; border: 2px solid; border-radius: 7px;
-  background: var(--accent); box-shadow: var(--lift);
-}
-.timer-tuner input::-moz-range-thumb { width: 14px; height: 42px; background: var(--accent); }
-.ink-colors { display: flex; justify-content: space-evenly; }
-.studio .ink-colors button {
-  display: grid; place-items: center; width: clamp(30px, 9vw, 39px); aspect-ratio: 1;
-  background: var(--swatch); border-radius: 48% 52% 54% 46% / 53% 56% 44% 47%;
-}
-.studio .ink-colors button:first-child { background: conic-gradient(#b8ddfa, #a6e6c3, #ffe290, #ffb7aa, #b8ddfa); }
-.ink-colors button[aria-pressed=true] { outline: 1.5px solid; outline-offset: 2px; }
 .user-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .studio[data-photo=true] .studio-art { mix-blend-mode: normal; align-self: end; }
-.studio[data-photo=true] .studio-art figcaption, .studio[data-photo=true] h1 {
-  background: #fffdf4dd; border-radius: 40px; padding: 4px 12px; backdrop-filter: blur(22px);
-  max-width: 100%;
-}
-.studio[data-photo=true] h1 { padding-right: 20px; }
-html[data-desktop=pinned] .studio :is(.studio-tray,.studio-head,figcaption,.timer-actions,.timer-fold,.studio-video) { visibility: hidden; }
-html[data-desktop=pinned] .studio[data-photo=true] .studio-clock[data-small=true] { visibility: hidden; }
+.studio[data-photo=true] .studio-clock { border-radius: 38px; }
+.studio[data-photo=true] .studio-art figcaption,
+.studio[data-photo=true] h1 { border-radius: 40px; padding: 3px 12px; max-width: 100%; }
+.studio[data-photo=true] h1 { padding-right: 18px; }
+/* In desktop mode all pointer events pass through to Finder. */
+html[data-desktop=pinned] .studio { padding: 0; grid-template-rows: 1fr; }
+html[data-desktop=pinned] .studio :is(.studio-tray,.studio-head,figcaption,.timer-actions,.studio-video,
+  .timer-fold,.clock-modes,.studio-notice,.rest-hint,.studio-task:has(input:placeholder-shown),
+  .studio-clock[data-small=true]) { display: none; }
+html[data-desktop=pinned] .studio-desk { padding: 0 5%; }
+html[data-desktop=pinned] .studio-desk:has([data-small=true]) { grid-template-columns: 100%; }
+html[data-desktop=pinned] .studio-clock .digits { margin: 0; }
+html[data-desktop=pinned] .studio-task { margin-top: 14px; }
 html[data-desktop=pinned] .studio-sheet:modal,
 html[data-desktop=pinned] .studio-sheet:modal::backdrop { visibility: hidden; }
 
-/* Notebook with punched binding and ruled lines. */
-.tool-panel[data-tool=journal] > div {
-  position: relative;
-  background: var(--fiber), repeating-linear-gradient(0deg, #a0b9cb54 0 1px, transparent 1px 32px), #fff9e7;
-  border-radius: 5px 9px 5px 6px;
-  border-color: #f2e8ce;
-  padding-left: 39px;
-  padding-top: 34px;
+/* A single editable duration, shared by the ruler and presets. */
+.duration-settings { display: grid; gap: 21px; }
+.timer-tuner { text-align: center; }
+.timer-tuner label { display: inline-flex; align-items: baseline; gap: 5px; }
+.timer-tuner input[type=number] {
+  appearance: textfield; padding: 0; border-radius: 12px;
+  background: none; border: none; color: inherit;
+  font: 380 56px/1.1 system-ui, sans-serif; letter-spacing: -.02em; text-align: center;
+  width: 2.1em; field-sizing: content; min-width: 1em; max-width: 2.1em;
 }
-.tool-panel[data-tool=journal] > div::before { content: ""; left: 28%; width: 42%; top: -16px; background-color: #ffbaab; }
-.tool-panel[data-tool=journal] > div::after {
-  content: ""; position: absolute; left: 7px; inset-block: 0; width: 19px;
-  background: radial-gradient(circle at 6px 15px, #57453966 0 3px, #fffdf9 3px 5px, transparent 5px) 0 0 / 12px 32px;
-  border-right: 1px solid #e8a09a;
+@supports (field-sizing: content) {
+  .timer-tuner input[type=number] { width: auto; }
 }
-.tool-panel[data-tool=journal] :is(h2,.memo-date,.log-line,.tool-content > p) {
-  font: 600 23px/1.32 var(--note-face); color: #2c3951;
+.timer-tuner input[type=number]:hover { background: #ffffff80; }
+.timer-tuner input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.timer-tuner input[type=range] {
+  width: 100%; height: 44px; margin: 8px 0 0;
+  appearance: none; cursor: ew-resize;
+  background: repeating-linear-gradient(90deg, #51525b99 0 1px, transparent 1px 5%) center / 100% 23px no-repeat,
+              repeating-linear-gradient(90deg, #83858d75 0 1px, transparent 1px 1%) center / 100% 11px no-repeat;
 }
-.tool-panel[data-tool=journal] h2 { font-size: 29px; rotate: -3deg; }
-.memo-date strong { background: linear-gradient(transparent 52%, #ffd993aa 52% 90%, transparent 90%); }
-.memo-field { display: flex; gap: 10px; color: #354568; align-items: flex-start; }
-.memo-field svg { margin-top: 3px; }
+.timer-tuner input::-webkit-slider-thumb {
+  appearance: none; width: 7px; height: 35px; border-radius: 7px;
+  background: var(--ink); box-shadow: 0 0 0 2px white;
+}
+.timer-tuner input::-moz-range-thumb { width: 7px; height: 35px; background: var(--ink); box-shadow: 0 0 0 2px white; }
+.ink-colors { display: flex; justify-content: space-evenly; margin-block: 5px; }
+.studio .ink-colors button {
+  display: grid; place-items: center; width: clamp(32px, 9vw, 36px); aspect-ratio: 1;
+  background: var(--swatch); border-radius: 50%;
+}
+.studio .ink-colors button:first-child { background: conic-gradient(#b8ddfa, #a6e6c3, #ffe290, #ffb7aa, #b8ddfa); }
+.ink-colors button[aria-pressed=true] { outline: 1.5px solid; outline-offset: 3px; }
+
+/* The focus log shares the same frosted surface as the mixer. */
+.memo-date { color: var(--muted); }
+.memo-date strong { font: 410 54px/1.1 system-ui, sans-serif; letter-spacing: -.03em; color: var(--ink); }
+.studio .stamp-card { gap: 10px; background: none; backdrop-filter: none; border: 0; width: 100%; padding: 0; margin: 0; }
+.studio .stamp-card-head, .studio .stamp-card-head strong, .studio .stamp-note {
+  color: var(--ink); font-weight: 500; text-transform: none; font-size: 14px;
+}
+.studio .stamp-row { gap: 4px; }
+.studio .stamp { height: 6px; aspect-ratio: auto; border: 0; background: #62647421; }
+.studio .stamp.filled { background: color-mix(in srgb, var(--accent) 60%, #204843); transform: none; }
+.studio .stamp svg { display: none; }
+.studio .stamp-meta, .empty-history { font-size: 13px; }
+.memo-field { display: flex; gap: 9px; color: var(--muted); align-items: flex-start; padding: 13px 14px; background: #fff9; border-radius: 15px; }
+.memo-field:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent), #495158); }
+.memo-field svg { margin-top: 2px; }
 .memo-field textarea {
-  resize: vertical;
+  resize: none;
   min-width: 0;
   width: 100%;
-  min-height: 64px;
-  max-height: 240px;
   padding: 0;
   border: none;
   background: transparent;
-  color: inherit;
-  font: 550 21px/32px var(--note-face);
+  color: var(--ink);
+  font: 430 15px/1.5 var(--face);
 }
-.tool-panel[data-tool=journal] .stamp-card {
-  rotate: 1deg; border: 1px dashed #77635080; background: var(--fiber), #fffef7; border-radius: 4px;
-  box-shadow: 0 3px 8px #45302813;
-}
-.tool-panel[data-tool=journal] .stamp.filled { background: #ffcbba; rotate: -12deg; }
-.studio .stamp.filled svg { width: 90%; height: 90%; }
-.studio .log-line { min-height: 32px; }
-.studio .log-line small { font: 15px Outfit, Notebook, sans-serif; }
+.memo-field textarea:focus { outline: none; }
+.memo-field textarea::placeholder { color: var(--muted); }
+.studio .log-line { padding: 13px 0; font-size: 15px; border-top: 1px solid #43434d1a; }
+.studio .log-line:last-child { padding-bottom: 0; }
+.studio .log-line span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.studio .log-line strong { font-weight: 540; }
+.empty-history { text-align: center; }
 
 /* Slide a sleeve forward and let the disc show through. */
 .records { min-width: 0; }
 .record-stack {
   display: grid; place-items: center; position: relative; isolation: isolate;
-  padding-block: 20px; touch-action: pan-y; cursor: grab; user-select: none;
+  padding-block: 20px;
+  mask-image: linear-gradient(to right, transparent, black 9% 91%, transparent);
+  touch-action: pan-y; cursor: grab; user-select: none;
 }
 .studio .sleeve {
   position: relative; grid-area: 1 / 1; width: 44%; aspect-ratio: 1; display: grid;
@@ -137,7 +115,7 @@ html[data-desktop=pinned] .studio-sheet:modal::backdrop { visibility: hidden; }
 .sleeve svg { display: block; width: 100%; position: relative; border-radius: 4px; pointer-events: none; }
 .sleeve::after {
   position: absolute; content: ""; inset: 0;
-  background: var(--fiber), linear-gradient(90deg,#1915122b,transparent 2%,#ffffff29 3%,transparent 5%);
+  background: linear-gradient(90deg,#1915122b,transparent 2%,#ffffff29 3%,transparent 5%);
 }
 .vinyl {
   display: grid; place-items: center; position: absolute; inset: 1%; border-radius: 50%;
@@ -151,35 +129,25 @@ html[data-desktop=pinned] .studio-sheet:modal::backdrop { visibility: hidden; }
 .record-pick, .record-pick button, .record-dots { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .studio .record-pick button { border-radius: 40px; padding: 10px; }
 .studio .record-pick button:hover { background: #ffffffb5; }
-.studio .record-title { font: 600 24px/1.1 var(--note-face); min-width: 54%; }
+.studio .record-title { font: 560 19px/1.2 var(--face); letter-spacing: -.025em; min-width: 54%; }
 .record-dots i { width: 6px; height: 6px; border-radius: 45%; background: #322f2b36; }
 .record-dots i[data-selected=true] { background: var(--ink); }
 .records + .studio-track { border-top: 1px solid #2422201a; padding-top: 14px; }
 .tool-content:has(.records) { overflow-x: hidden; }
 @media (max-width: 980px) {
-  .studio .clock-modes { gap: 14px; }
-  .studio .timer-fold { right: 2px; top: 2px; }
-  .clock-flower svg { width: 39px; }
-  .clock-flower::after { width: 7px; height: 7px; top: 36%; }
+  .studio .timer-fold { right: 0; top: 0; }
+  .clock-modes button { padding-inline: 9px; min-width: 5.1em; }
+  .studio[data-photo=true] .timer-fold { top: 6px; right: 6px; }
 }
 @media (max-width: 760px) {
-  .studio .clock-modes { gap: 6cqw; }
-  .studio-clock { padding: 18px 3% 20px; width: min(94%, 420px); }
-  .studio-picture { width: min(94%, max(145px, 60svh - 205px)); }
-  .studio-art figcaption { margin-top: -8px; }
-  .studio-desk { gap: 20px; }
-  .studio .timer-fold { height: 30px; width: 30px; }
-  .tape { height: 24px; top: -9px; }
-  .clock-flower { top: 15%; }
-  .studio[data-photo=true] h1 { font-size: 21px; padding: 0 6px; }
+  .studio .timer-fold { width: 30px; height: 30px; top: 5px; right: 0; }
+  .studio[data-photo=true] .studio-clock[data-small=false] { padding: 24px 3%; }
+  .studio[data-photo=true] h1 { padding: 2px 8px; }
   .studio[data-photo=true] .studio-desk { align-content: end; }
-  .studio .timer-actions .studio-button { font-size: 17px; }
-  .studio .studio-notice { bottom: -2px; }
+  .memo-field textarea { font-size: 16px; }
 }
-@media (max-width: 760px) and (max-height: 735px) {
-  .studio-desk { gap: 12px; padding-block: 63px 10px; }
-  .studio-picture { width: min(95%, max(105px, 67svh - 280px)); }
-  .studio-clock { padding-block: 10px 12px; }
-  .studio .timer-actions { margin-top: 10px; }
-  .tape { height: 17px; }
+@media (max-width: 370px) {
+  .studio .timer-fold { top: 42px; }
+  .studio[data-photo=true] .timer-fold { top: 65px; }
+  .studio[data-photo=true] h1 { font-size: 15px; }
 }

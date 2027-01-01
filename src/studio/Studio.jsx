@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
-  ChevronLeft, ChevronRight, CloudRain, Maximize, Minimize, Moon, Pause, PencilLine, Play,
-  RotateCcw, Settings, SlidersHorizontal, Square, Sun, Volume2, VolumeX, Flower, X, Plus,
+  ChevronLeft, ChevronRight, CloudRain, Maximize, Minimize, Moon, Pause, Play,
+  RotateCcw, Settings, SlidersHorizontal, Square, Sun, Volume2, VolumeX, Minus, Plus,
 } from "./PenIcons.jsx";
 import { STUDIO_COPY } from "../data/copy.js";
 import { useFocusSession } from "../hooks/useFocusSession.js";
@@ -24,10 +24,10 @@ function IconButton({ label, children, ...props }) {
     whileTap={{ scale: .91 }} transition={SPRING.press} {...props}>{children}</motion.button>;
 }
 
-// Faculty's numerals have different widths. Keep the countdown from shifting.
 function TimerFace({ value }) {
+  const [minutes, seconds] = value.split(":");
   return <span className="timer-face" aria-hidden="true">
-    {[...value].map((digit, i) => <span key={i} className={digit === ":" ? "separator" : ""}>{digit}</span>)}
+    {minutes}<span className="separator">:</span>{seconds}
   </span>;
 }
 
@@ -132,7 +132,7 @@ export default function Studio({ restored }) {
   const title = panel === "confirm" ? (nextMode === mode ? t.resetAsk : t.changeAsk) : t[panel];
 
   return (
-    <main className="studio" data-photo={!!sound.room.personal} style={{ "--accent": inks[ink] || sound.room.color }}>
+    <main className="studio" data-tinted={!!ink} data-photo={!!sound.room.personal} style={{ "--accent": inks[ink] || sound.room.color }}>
       {sound.room.personal && <motion.img key={sound.room.id} alt="" className="user-wallpaper"
         variants={fade} initial="hidden" animate="shown" src={sound.room.src} />}
       <header className="studio-head" inert={!!tool}>
@@ -154,14 +154,12 @@ export default function Studio({ restored }) {
         <section className="studio-clock" aria-label={copy.durationAria} data-small={small}>
           <button className="timer-fold" aria-label={small ? t.openTimer : t.foldTimer}
             aria-expanded={!small} onClick={() => setSmall(!small)}>
-            {small ? <><Plus size={18} />{time}</> : <X size={18} />}
+            {small ? <><Plus size={18} />{time}</> : <Minus size={19} />}
           </button>
-          <div className="tape" aria-hidden="true" />
-          <div className="clock-flower" aria-hidden="true"><Flower size={50} /></div>
           <div className="clock-modes">
             {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
               onClick={() => { if (mode !== key) changeMode(key); }}>
-              {mode === key && <motion.span className="mode-marker" layoutId="mode-marker" transition={SPRING.press} />}
+              {mode === key && <motion.span className="mode-marker" layoutId={reduced ? undefined : "mode-marker"} transition={SPRING.press} />}
               {t[key]}
             </button>)}
           </div>
@@ -171,11 +169,9 @@ export default function Studio({ restored }) {
           </div> : <div className="digits" data-long={time.length > 5}>
             {busy ? <span role="timer" aria-label={copy.remainingAria(time)}><TimerFace value={time} /></span>
               : <button title={t.adjust} aria-label={t.adjust + " " + time} onClick={() => show("adjust")}><TimerFace value={time} /></button>}
-            <svg aria-hidden="true" viewBox="0 0 42 42"><path d="M5 20 10 4M17 25 32 11M24 37 39 33" /></svg>
           </div>}
           {mode === "focus" ?
             <label className="studio-task">
-              <PencilLine aria-hidden="true" size={19} />
               <input value={task} maxLength={120} aria-label={copy.taskLabel} placeholder={t.task}
                 onChange={(event) => setTask(event.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />

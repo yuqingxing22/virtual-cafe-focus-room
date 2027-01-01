@@ -41,4 +41,4 @@ export const ExternalLink = pen("M17 5l10-.5V15M26 6 13 19M10 8H5l.5 19 19-.5V21
 export const Trash = pen("M4 8l24-.5m-16 0 1-4h6l1 4M7 10l2 18 14 .3L25 10m-12 4 1 9m5-9-.5 9");
 export const Fold = pen("M7 6q-4 9 0 20M24 8l-9 8 9 8");
 export const Expand = pen("M6 6q-3 9 0 20M14 8l9 8-9 8");
-export const Flower = pen("M12 10C9 0 23 1 20 10c8-7 15 5 5 8 9 4 1 14-6 6 1 10-13 6-9-2-9 4-11-10-2-9-7-6 2-11 4-3Z","M12 10C9 0 23 1 20 10c8-7 15 5 5 8 9 4 1 14-6 6 1 10-13 6-9-2-9 4-11-10-2-9-7-6 2-11 4-3Z","#ffb4a7");
+export const Minus = pen("M6 16Q17 16 26 15.5");

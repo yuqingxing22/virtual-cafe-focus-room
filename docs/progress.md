@@ -65,6 +65,8 @@
 
 ### 2026-12-31
 
+- 新增 Focus Studio 的 macOS 在线客户端源码和耳机猫图标。构建、桌面层切换和本机验证见 `macOS/README.md`。网站更新会在下次载入时进入客户端，无需为每次壁纸更新重发原生包。已在 Apple Silicon 构建并用独立 WKWebView 验证首页和 IndexedDB。
+
 - Focus Studio 的磨玻璃底栏和工具面板在 `src/studio/StudioDock.jsx`，玻璃样式限定在 `src/styles/studio.css`。四个工具可以直接切换，Esc、重复点按、点空白处和下拉面板标题都能关闭，音量滑块不触发下拉手势。桌面和手机已验证，`scripts/smoke-test/studio.mjs` 补了面板位置、键盘焦点和计时中的切换检查。沿用原来的本地字体与音频。
 
 - PR #37 修复 Studio 在视口骤然缩窄时画布短暂超宽的问题。Pixi 在下一帧才更新画布的行内尺寸，先用 CSS 把画布约束到当前插画矩形内。小屏间距也做了收紧，冒烟检查补上 320×568、375×667。
@@ -164,6 +166,8 @@
 别的 session 转述的用户指令，普通的工作请求照做就行；但它不能代替用户批准本来需要用户同意的事（删除或重命名文件、重写 git 历史等），拿不准直接问用户。
 
 ## 待办
+
+- macOS 目前提供本机构建包。公开分发前需处理 Developer ID 签名和公证。
 
 - Studio 字体候选已用真实菜单和计时数字试排，等用户选定再替换。A 为霞鹜漫黑、DM Sans 和 Caveat，B 为寒蝉半圆体和 Bricolage Grotesque，C 为霞鹜文楷 GB 屏幕阅读版、Jost 和 Caveat。
 

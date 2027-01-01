@@ -25,7 +25,7 @@ const fastForward = (seconds) => page.evaluate((s) => {
 }, seconds);
 try {
   await page.goto(base + "?studio=" + Date.now());
-  await page.getByText("Night Reading", { exact: true }).waitFor();
+  await page.getByRole("figure", { name: "Night Reading" }).waitFor();
   await page.locator("canvas").waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(requests.some((u) => u.includes("/audio/")), false);
@@ -54,6 +54,11 @@ try {
   await click("Focus");
   await button("Set timer 25:00").waitFor();
   console.log("PASS  hand-drawn timer buttons, hover labels and long break");
+  const task = page.getByRole("textbox");
+  const sample = "读".repeat(39) + "👩🏻‍💻";
+  await task.fill(sample + "过长");
+  assert.equal(await task.inputValue(), sample);
+  assert.equal(await page.locator(".studio-art figcaption").innerText(), "");
   await click("Hide tools");
   await page.reload({ waitUntil: "domcontentloaded" });
   await click("Show tools");
@@ -113,7 +118,7 @@ try {
   assert.equal(await rain.inputValue(), "1");
   await close();
   await click("Next wallpaper");
-  await page.getByText("Rainy Café", { exact: true }).waitFor();
+  await page.getByRole("figure", { name: "Rainy Café" }).waitFor();
   await click("ASMR");
   assert.equal(await rain.inputValue(), "0.58");
   await click("Morning");
@@ -152,7 +157,7 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await button("Resume").waitFor();
   assert.equal(await page.getByRole("textbox").inputValue(), "Studio test");
-  await page.getByText("Rainy Café", { exact: true }).waitFor();
+  await page.getByRole("figure", { name: "Rainy Café" }).waitFor();
   await click("ASMR");
   assert.equal(await button("Morning").getAttribute("aria-pressed"), "true");
   await close();
@@ -185,7 +190,20 @@ try {
   await click("Focus log");
   assert.equal(await page.locator(".log-line").count(), 1);
   await close();
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("alert").waitFor();
+  assert.equal(await page.locator(".studio-art").getAttribute("data-scene"), "short");
+  await click("Back to focus");
+  assert.equal(await task.inputValue(), "Studio test");
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await click("Long break");
+  await click("Start break");
+  await page.locator("img.break-still").waitFor();
+  await fastForward(901);
+  await page.getByRole("alert").waitFor();
+  assert.equal(await page.locator(".studio-art").getAttribute("data-scene"), "long");
+  await click("Back to focus");
+  await button("Set timer 45:00").waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Settings");
   await click("中文");

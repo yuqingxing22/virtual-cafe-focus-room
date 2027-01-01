@@ -4,7 +4,7 @@
 
 ## 当前状态（更新于 2026-12-31）
 
-- **Focus Studio** 是默认首页。内置只展示「灯下夜读」06 和「雨天咖啡馆」05。图源见 `public/assets/scenes/studio/`，早期作品保留归档。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`，动效在 `InkEffects.jsx`，样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
+- **Focus Studio** 是默认首页。两个内置场景 06、05 的名称仅用于辅助阅读，桌面用前后箭头切换。图源见 `public/assets/scenes/studio/`，早期作品保留归档。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`。其中 `InkEffects.jsx` 管理 Pixi 动画和切镜，`drawing/` 绘制窗景、人物、小猫和休息场景。样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
 
 - **线上**：https://cafe.tempomyplanner.com/ ，已公开给真实用户。GitHub Pages 托管，自定义域名在 `public/CNAME`。`main` 有分支保护，只能通过 PR 合并；合并到 `main` 触发 `.github/workflows/pages.yml`，构建后强推到 `gh-pages` 分支，再由 GitHub 的 `pages build and deployment` 发布。两个加起来约一分半。
 - **音频**：Cloudflare R2 bucket `virtual-cafe-focus-room-audio`，自定义域名 https://audio.tempomyplanner.com/ ，72 个文件（28 个环境音和提示音，44 首爵士），对象 key 以 `audio/` 开头，全部有允许公开使用的许可（见 `docs/audio-credits.md`）。环境音分早晨、白天、夜晚三档，由用户手动选，不按时钟自动切换；规则在 `src/lib/timeSlot.js` 和 `src/audio/tracks.js`。GitHub 仓库变量 `VITE_AUDIO_BASE_URL` 指向这个域名，构建时写进代码。本地开发不设这个变量，回落到 `public/audio/`。
@@ -64,6 +64,8 @@
 ## 改动日志
 
 ### 2026-12-31
+
+- Studio 任务输入上限为 40 个可见字符，输入法组字时暂缓截断。壁纸切换只保留左右箭头。两幅内置插画的窗景随设备当地时间变化，环境音时段仍由用户选择。人物会书写或看书，猫会在窗台与桌面间跳动。开始短休息时起身去倒咖啡，长休息时在窗前伸展。休息结束沿用提示音，并保留场景和「回到专注」提示，确认后回到原来的壁纸和任务。等待确认状态存入本机 `cafe-focus-await-return`，无需新权限。关闭动效时使用静帧。检查过本地构建、1440px 与 390px 预览、缩放、组合表情计数、两种休息、刷新恢复和减少动态效果。复测脚本见 `scripts/smoke-test/studio.mjs`。
 
 - Studio 的操作图标统一为黑白线稿。秒表、咖啡杯和月亮对应专注、短休息和长休息，用户确认沿用原计时规则。模式、开始、暂停和继续只显示图标，悬停和键盘聚焦时显示本地化名称。内置壁纸仅保留 06、05 两个入口，个人图片仍可上传。恢复旧场景时保留计时器，回到 06，保留 06 原有混音。网页、主屏幕与 Mac 包共用 `public/icons/studio-ink.svg` 的耳机猫。验证包括本地构建、Chrome 桌面和 390px 手机预览、图标提示、壁纸切换和混音恢复。
 
@@ -172,6 +174,8 @@
 别的 session 转述的用户指令，普通的工作请求照做就行；但它不能代替用户批准本来需要用户同意的事（删除或重命名文件、重写 git 历史等），拿不准直接问用户。
 
 ## 待办
+
+- 将来新增内置动态壁纸时，为每张图单独校准 1254 × 1254 画布里的窗框、座位、桌面和小猫落点。个人照片保持原样，休息结束后恢复。
 
 - macOS 目前提供本机构建包。工作室内容随网站更新，原生 Dock 和菜单栏的黑白图标随 1.0.1 包更新。公开分发前需处理 Developer ID 签名和公证。
 

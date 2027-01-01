@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
-  ChevronLeft, ChevronRight, CloudRain, Maximize, Minimize, Moon, Pause, Play,
+  ChevronLeft, ChevronRight, Maximize, Minimize, Pause, Play,
   RotateCcw, Settings, SlidersHorizontal, Square, Volume2, VolumeX, Minus, Plus,
 } from "./PenIcons.jsx";
 import { Doodle } from "./StudioIcons.jsx";
@@ -19,6 +19,42 @@ import { useStudioUpdate } from "./wallpapers.js";
 
 const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
+const returnKey = "cafe-focus-await-return";
+const taskLimit = 40;
+const segments = typeof Intl.Segmenter === "function" && new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function characters(text) {
+  const result = [];
+  for (const item of segments ? segments.segment(text) : text) {
+    result.push(segments ? item.segment : item);
+    if (result.length === taskLimit) break;
+  }
+  return result;
+}
+
+function Task({ value, onChange, label, t }) {
+  const [draft, setDraft] = useState(null);
+  const commit = (text) => onChange(characters(text).join(""));
+  return <label className="studio-task">
+    <input value={draft ?? value} aria-label={label} aria-describedby="task-limit" placeholder={t.task}
+      onCompositionStart={(event) => setDraft(event.target.value)}
+      onCompositionEnd={(event) => { setDraft(null); commit(event.target.value); }}
+      onChange={(event) => {
+        if (event.nativeEvent.isComposing) setDraft(event.target.value);
+        else commit(event.target.value);
+      }}
+      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />
+    <small id="task-limit" aria-label={t.taskLimit(taskLimit)}>{characters(value).length} / {taskLimit}</small>
+  </label>;
+}
+
+function pendingReturn() {
+  try {
+    const data = JSON.parse(readStored(returnKey, "null", () => true));
+    if (["short", "long"].includes(data?.mode) && typeof data.task === "string") return data;
+  } catch { /* Ignore an incomplete write. */ }
+  return null;
+}
 
 function IconButton({ label, children, ...props }) {
   return <motion.button className="ink-icon" type="button" aria-label={label} data-tip={label}
@@ -32,26 +68,26 @@ function TimerFace({ value }) {
   </span>;
 }
 
-function Artwork({ t, sound, playing, animated, gallery }) {
+function Artwork({ t, sound, playing, animated, away }) {
   const { room, rooms, index, choose } = sound;
   const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
-  const Icon = room.slot === "night" ? Moon : CloudRain;
-  return <figure className="studio-art">
-    {!room.personal && <div className="studio-picture">
-      <motion.div key={room.id}
-        variants={fade} initial="hidden" animate="shown">
-        <img src={room.src} alt={t.rooms[index]} draggable="false" fetchPriority="high" />
-        {animated && <Suspense fallback={null}>
-          <InkEffects id={room.id} rain={sound.layerMix.rain} playing={playing} />
+  const title = away ? (away === "short" ? t.coffeeScene : t.stretchScene) : room.name || t.rooms[index];
+  const id = room.personal ? "6" : room.id;
+  return <figure className="studio-art" aria-live="polite" aria-label={title} data-scene={away || "desk"}>
+    {(!room.personal || away) && <div className="studio-picture">
+      <motion.div key={room.id} variants={fade} initial="hidden" animate="shown">
+        {!room.personal && <img src={room.src} alt="" draggable="false" fetchPriority="high" />}
+        {(animated || away) && <Suspense fallback={null}>
+          <InkEffects id={id} rain={sound.layerMix.rain} playing={playing}
+            away={away} animated={animated} />
         </Suspense>}
       </motion.div>
     </div>}
     <figcaption>
-      <IconButton label={t.prev} onClick={() => shift(-1)}><ChevronLeft /></IconButton>
-      <button className="art-name" onClick={gallery} aria-live="polite">
-        <Icon aria-hidden="true" size={21} /><span>{room.name || t.rooms[index]}</span>
-      </button>
-      <IconButton label={t.next} onClick={() => shift(1)}><ChevronRight /></IconButton>
+      {!away && <>
+        <IconButton label={t.prev} onClick={() => shift(-1)}><ChevronLeft /></IconButton>
+        <IconButton label={t.next} onClick={() => shift(1)}><ChevronRight /></IconButton>
+      </>}
     </figcaption>
   </figure>;
 }
@@ -77,16 +113,20 @@ export default function Studio({ restored }) {
   const [full, setFull] = useState(Boolean(document.fullscreenElement));
   const [animated, setAnimated] = useState(() => readStored("cafe-focus-motion", "on", () => true) !== "off");
   const reduced = usePrefersReducedMotion();
-  const [scene, setScene] = useState(restored ? "focus" : "idle");
-  const [mode, setMode] = useState(restored?.studioMode || "focus");
+  const [pending] = useState(() => restored ? null : pendingReturn());
+  const [scene, setScene] = useState(restored ? "focus" : pending ? "complete" : "idle");
+  const [mode, setMode] = useState(restored?.studioMode || pending?.mode || "focus");
   const [nextMode, setNextMode] = useState(null);
   const [lengths, setLengths] = useState(() =>
     restored ? { ...readLengths(), [restored.studioMode]: restored.minutes } : readLengths());
-  const [task, setTask] = useState(restored?.task ?? "");
+  const [task, setTask] = useState(() => characters(restored?.task ?? pending?.task ?? "").join(""));
   const minutes = lengths[mode];
   const busy = scene === "focus";
   const done = scene === "complete";
+  const away = mode !== "focus" && (busy || done) ? mode : null;
+  const awaitingReturn = !!away && done;
   const sound = useStudioSound(restored);
+  const photo = !!sound.room.personal && !away;
   const music = useStudioMusic();
   const session = useFocusSession({
     restored, scene, setScene,
@@ -99,8 +139,16 @@ export default function Studio({ restored }) {
     (mode === "focus" ? t.start : t.restStart);
 
   useEffect(() => {
-    document.title = busy ? time + " · " + (task.trim() || t[mode]) : "Focus Studio · " + copy.appName;
-  }, [busy, time, task, t, mode, copy]);
+    document.title = awaitingReturn ? t.restDone + " · Focus Studio" :
+      busy ? time + " · " + (mode === "focus" && task.trim() || t[mode]) : "Focus Studio · " + copy.appName;
+  }, [awaitingReturn, busy, time, task, t, mode, copy]);
+  useEffect(() => {
+    if (awaitingReturn) {
+      setSmall(false);
+      show("");
+      writeStored(returnKey, JSON.stringify({ mode, task }));
+    }
+  }, [awaitingReturn, mode, task]);
   useEffect(() => {
     const sync = () => setFull(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", sync);
@@ -116,6 +164,7 @@ export default function Studio({ restored }) {
   }
 
   function reset(next) {
+    if (awaitingReturn) writeStored(returnKey, "");
     if (busy) session.end();
     session.reset();
     setScene("idle");
@@ -133,8 +182,8 @@ export default function Studio({ restored }) {
   const title = panel === "confirm" ? (nextMode === mode ? t.resetAsk : t.changeAsk) : t[panel];
 
   return (
-    <main className="studio" data-tinted={!!ink} data-photo={!!sound.room.personal} style={{ "--accent": inks[ink] || sound.room.color }}>
-      {sound.room.personal && <motion.img key={sound.room.id} alt="" className="user-wallpaper"
+    <main className="studio" data-tinted={!!ink} data-photo={photo} style={{ "--accent": inks[ink] || sound.room.color }}>
+      {photo && <motion.img key={sound.room.id} alt="" className="user-wallpaper"
         variants={fade} initial="hidden" animate="shown" src={sound.room.src} />}
       <header className="studio-head" inert={!!tool}>
         <h1><img alt="" src="/icons/studio-ink.svg" />Focus Studio</h1>
@@ -151,48 +200,53 @@ export default function Studio({ restored }) {
       </header>
 
       <div className="studio-desk" inert={!!tool}>
-        <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} gallery={() => show("wallpapers")} />
+        <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} away={away} />
         <section className="studio-clock" aria-label={copy.durationAria} data-small={small}>
-          <button className="timer-fold" aria-label={small ? t.openTimer : t.foldTimer}
-            data-tip={small ? t.openTimer : t.foldTimer}
-            aria-expanded={!small} onClick={() => setSmall(!small)}>
-            {small ? <><Plus size={18} />{time}</> : <Minus size={19} />}
-          </button>
-          <div className="clock-modes">
-            {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
-              aria-label={t[key]} data-tip={t[key]}
-              onClick={() => { if (mode !== key) changeMode(key); }}>
-              {mode === key && <motion.span className="mode-marker" layoutId={reduced ? undefined : "mode-marker"} transition={SPRING.press} />}
-              <Doodle name={key} />
-            </button>)}
-          </div>
-          {done ? <div className="studio-done" role="status">
-            {mode === "focus" ? session.sessionResult === "completed" ? t.completed : copy.sessionEnded : t.restDone}
-            {session.lastVisit?.stamp && <small>{copy.stampEarned}</small>}
-          </div> : <div className="digits" data-long={time.length > 5}>
-            {busy ? <span role="timer" aria-label={copy.remainingAria(time)}><TimerFace value={time} /></span>
-              : <button title={t.adjust} aria-label={t.adjust + " " + time} onClick={() => show("adjust")}><TimerFace value={time} /></button>}
-          </div>}
-          {mode === "focus" ?
-            <label className="studio-task">
-              <input value={task} maxLength={120} aria-label={copy.taskLabel} placeholder={t.task}
-                onChange={(event) => setTask(event.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />
-            </label> : <p className="rest-hint">{t.takeBreak}</p>}
-          <div className="timer-actions">
-            <motion.button className="studio-button" aria-label={startLabel} data-tip={startLabel}
-              onClick={start} {...pressable}>
-              {running ? <Pause /> : <Play />}
+          {awaitingReturn ? <div className="return-scene">
+            <h2 role="alert">{t.restDone}</h2>
+            <motion.button className="studio-button" onClick={() => reset("focus")} {...pressable}>
+              <RotateCcw size={20} />{t.back}
             </motion.button>
-            <IconButton label={busy ? copy.end : done ? t.back : t.adjust} onClick={() => {
-              if (busy) changeMode(mode);
-              else if (done) reset("focus");
-              else show("adjust");
-            }}>
-              {busy ? <Square size={18} /> : done ? <RotateCcw /> : <SlidersHorizontal size={21} />}
-            </IconButton>
-          </div>
-          {busy && session.restoredNotice && <small className="studio-notice">{t.saved}</small>}
+            <small>{t.pinnedReturn}</small>
+          </div> : <>
+            <button className="timer-fold" aria-label={small ? t.openTimer : t.foldTimer}
+              data-tip={small ? t.openTimer : t.foldTimer}
+              aria-expanded={!small} onClick={() => setSmall(!small)}>
+              {small ? <><Plus size={18} />{time}</> : <Minus size={19} />}
+            </button>
+            <div className="clock-modes">
+              {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
+                aria-label={t[key]} data-tip={t[key]}
+                onClick={() => { if (mode !== key) changeMode(key); }}>
+                {mode === key && <motion.span className="mode-marker" layoutId={reduced ? undefined : "mode-marker"} transition={SPRING.press} />}
+                <Doodle name={key} />
+              </button>)}
+            </div>
+            {done ? <div className="studio-done" role="status">
+              {session.sessionResult === "completed" ? t.completed : copy.sessionEnded}
+              {session.lastVisit?.stamp && <small>{copy.stampEarned}</small>}
+            </div> : <div className="digits" data-long={time.length > 5}>
+              {busy ? <span role="timer" aria-label={copy.remainingAria(time)}><TimerFace value={time} /></span>
+                : <button title={t.adjust} aria-label={t.adjust + " " + time} onClick={() => show("adjust")}><TimerFace value={time} /></button>}
+            </div>}
+            {mode === "focus" ?
+              <Task value={task} onChange={setTask} label={copy.taskLabel} t={t} />
+              : <p className="rest-hint">{t.takeBreak}</p>}
+            <div className="timer-actions">
+              <motion.button className="studio-button" aria-label={startLabel} data-tip={startLabel}
+                onClick={start} {...pressable}>
+                {running ? <Pause /> : <Play />}
+              </motion.button>
+              <IconButton label={busy ? copy.end : done ? t.back : t.adjust} onClick={() => {
+                if (busy) changeMode(mode);
+                else if (done) reset("focus");
+                else show("adjust");
+              }}>
+                {busy ? <Square size={18} /> : done ? <RotateCcw /> : <SlidersHorizontal size={21} />}
+              </IconButton>
+            </div>
+            {busy && session.restoredNotice && <small className="studio-notice">{t.saved}</small>}
+          </>}
         </section>
       </div>
 

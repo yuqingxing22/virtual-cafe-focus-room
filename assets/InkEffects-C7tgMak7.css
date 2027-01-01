@@ -1,0 +1,1 @@
+.canvas-stage{pointer-events:none;position:absolute;inset:0}.canvas-stage.interactive{pointer-events:auto}.canvas-stage-host,.canvas-stage-host canvas{width:100%;height:100%;display:block}

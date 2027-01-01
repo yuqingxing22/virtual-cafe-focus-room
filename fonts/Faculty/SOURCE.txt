@@ -1,0 +1,21 @@
+Faculty Glyphic Regular · 项目原版
+Version 1.004; ttfautohint (v1.8.4.7-5d5b)
+FacultyGlyphic-Regular
+OFL 1.1
+Copyright 2024 The Faculty Glyphic Project Authors (https://github.com/DylanYoungKoto/FacultyGlyphic)
+作者仓库中的完整 TTF。保留字体内署名与项目 OFL 1.1 全文。同名字重按文件摘要分别核实。
+Complete TTF from the creator’s repository. Retain the embedded credit and the project OFL 1.1. Verification is file-specific.
+https://github.com/DylanYoungKoto/FacultyGlyphic/tree/0f609bebfae8490a140feebfd3faacf3dfa87d62
+https://raw.githubusercontent.com/DylanYoungKoto/FacultyGlyphic/0f609bebfae8490a140feebfd3faacf3dfa87d62/fonts/ttf/FacultyGlyphic-Regular.ttf
+
+FacultyGlyphic-Regular.ttf
+SHA-256  27010aebf4430da073b75b8877bc3d3e35bd24d2e4f9403d34418abe94c3d31f
+保留随附版权及许可。Keep all accompanying notices and license files.
+
+OFL.txt
+https://raw.githubusercontent.com/DylanYoungKoto/FacultyGlyphic/0f609bebfae8490a140feebfd3faacf3dfa87d62/OFL.txt
+
+SHA-256  5a6185c9e0232792afbef890406b569471ceda95e59d1999b602a8047d54be64
+
+TypeRoom #607 · FacultyGlyphic-Regular
+Studio file Faculty.ttf 27010aebf4430da073b75b8877bc3d3e35bd24d2e4f9403d34418abe94c3d31f

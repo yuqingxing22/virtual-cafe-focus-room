@@ -1,0 +1,22 @@
+DM Sans
+Version 4.004;gftools[0.9.30]
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+原始 OFL 1.1 许可随字体核对。
+Matched to the original OFL 1.1 license.
+
+SIL Open Font License 1.1
+原版字体与所附声明请一并保留。请勿单独售卖字体。
+Keep the original font and accompanying notices together. Do not sell the font on its own.
+https://github.com/google/fonts/tree/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/dmsans
+https://github.com/google/fonts/blob/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf
+
+DMSans[opsz,wght].ttf
+SHA-256  8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d
+
+OFL.txt
+https://github.com/google/fonts/blob/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/dmsans/OFL.txt
+
+SHA-256  9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1
+
+TypeRoom #7 · DMSans-9ptRegular · Version 4.004;gftools[0.9.30]
+Studio file DMSans.ttf 8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d

@@ -35,7 +35,7 @@ export function advance(c, away, dt) {
 // Each edit cuts from a wide shot to an insert: the cup, the sleeping cat or the nib.
 // The illustration fills the frame again before the next loop.
 const angles = {
-  short: [491, 794, 2.45],
+  short: [493, 808, 2.35],
   long: [230, 1006, 2.9],
   desk: [511, 802, 2.38],
 };

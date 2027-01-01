@@ -177,27 +177,35 @@ function brew(p, scene) {
 
 export function sipPose(t) {
   const phase = t%12;
-  const lift = ease((phase-1.8)/2.2)-ease((phase-5.6)/2.55);
-  const tilt = ease((phase-4)/.8)-ease((phase-5)/.6);
-  // The hands lead. The shoulders follow and the chin dips a moment later.
-  // Ease the head up a little as the cup tilts, then settle after the hands.
-  const lean = ease((phase-2.1)/1.9)-ease((phase-5.95)/2.65);
-  const nod = ease((phase-2.5)/1.5)-ease((phase-5.9)/1.95);
-  const shoulders = -.022*lean;
-  const rise = -3.5*lean - 1.4*Math.sin(phase*Math.PI/3);
-  const pitch = -.038 - .051*nod + .048*tilt;
-  // Head rotates around the collar (826,615) in upper-body coordinates.
+  const lift = ease((phase-1.65)/2.3) - ease((phase-5.94)/2.65);
+  const lean = ease((phase-2.02)/2.25) - ease((phase-6.23)/2.6);
+  const nod = ease((phase-2.48)/1.84) - ease((phase-6.08)/2.1);
+  const meet = ease((phase-3.72)/.6) - ease((phase-5.68)/.6);
+  const tip = ease((phase-4.38)/.78) - ease((phase-5.32)/.71);
+  const shoulders = -.023*lean;
+  const rise = -2.7*lean + 1.15*tip - 1.15*Math.sin(phase*Math.PI/3);
+  const pitch = -.028 - .065*nod + .045*tip;
+  // Rotate the head around the collar. The small visible lip lies below the ear.
   const c = Math.cos(pitch), s = Math.sin(pitch);
   const headX = 826 + 108*s, headY = 615 - 108*c;
-  const mouthX = headX - 90*c - 63*s;
-  const mouthY = headY - 90*s + 63*c;
-  const lipX = 704 + (mouthX-704)*lift - 40*lift*(1-lift);
-  const lipY = 673 + (mouthY-673)*lift;
-  const a = .22*tilt;
+  const mouthX = headX - 100*c - 72*s, mouthY = headY - 100*s + 72*c;
+  // Slow the lift just shy of the face. Close the last gap as the chin lowers,
+  // then bring the mug level as it begins to leave the lip.
+  const lipX = 704 + lift*(mouthX-704 - 7*(1-meet) - 29*(1-lift));
+  const lipY = 673 + lift*(mouthY-673 + 5*(1-meet));
+  const a = .23*tip;
   const x = lipX - 43*Math.cos(a), y = lipY - 43*Math.sin(a);
+  const wristX = x + 54*Math.cos(a) - 98*Math.sin(a);
+  const wristY = y + 54*Math.sin(a) + 98*Math.cos(a);
+  // Solve the two sleeve segments from shoulder to grip. Choose the lower
+  // elbow so the forearm can fold as she turns the cup in her hands.
+  const dx = wristX-837, dy = wristY-689, distance = Math.hypot(dx,dy);
+  const along = (155**2 - 126**2 + distance**2)/(2*distance);
+  const across = Math.sqrt(155**2 - along**2);
+  const elbowX = 837 + (along*dx + across*dy)/distance;
+  const elbowY = 689 + (along*dy - across*dx)/distance;
   return { x,y,a,lipX,lipY,headX,headY,pitch,shoulders,rise,lift,
-    wristX:x+54*Math.cos(a)-98*Math.sin(a), wristY:y+54*Math.sin(a)+98*Math.cos(a),
-    elbowX:784-49*lift, elbowY:860-49*lift };
+    wristX,wristY,elbowX,elbowY };
 }
 
 function drink(p,t) {

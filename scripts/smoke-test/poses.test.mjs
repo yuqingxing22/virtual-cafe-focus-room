@@ -33,32 +33,36 @@ test("coffee falls from the spout into the counter mug before the level rises", 
   assert.deepEqual(previous.tip,pourPose(0).tip);
 });
 
-test("shoulders follow the hands and the rim follows the chin through a small nod", () => {
-  let previous = sipPose(0);
-  assert.ok(sipPose(2).shoulders === 0);
-  assert.ok(sipPose(2).y < previous.y);
-  assert.ok(sipPose(2.4).shoulders < 0);
-  assert.equal(sipPose(2.4).pitch,previous.pitch);
-  assert.ok(sipPose(4).pitch < sipPose(4.8).pitch);
+test("the rim meets the lip before the mug tips, with the elbow following the grip", () => {
+  const rest = sipPose(0);
+  assert.ok(sipPose(1.95).y < rest.y && sipPose(1.95).shoulders === 0);
+  assert.ok(sipPose(2.4).shoulders < 0 && sipPose(2.4).pitch === rest.pitch);
+  const contact = sipPose(4.32), tilted = sipPose(5.16);
+  assert.equal(contact.a,0);
+  assert.ok(tilted.a > .2 && tilted.pitch > contact.pitch);
+  assert.ok(tilted.elbowY < contact.elbowY-4 && tilted.rise > contact.rise);
+
+  let previous = rest;
   for (let frame = 0; frame <= 360; frame++) {
-    const pose = sipPose(frame/30);
-    const {x,y,a,headX,headY,pitch,shoulders,rise} = pose;
-    // Express the rim in the head's moving coordinate system.
-    const dx = x + 43*Math.cos(a) - headX, dy = y + 43*Math.sin(a) - headY;
-    const u = dx*Math.cos(pitch) + dy*Math.sin(pitch);
-    const v = dy*Math.cos(pitch) - dx*Math.sin(pitch);
-    // Allow two board units between the filled shapes for the ink stroke.
-    assert.ok(u <= -89.99);
-    if (frame >= 120 && frame <= 168) assert.ok(Math.hypot(u+90,v-63) < .01);
-    assert.ok(Math.abs(shoulders) < .025 && Math.abs(pitch) < .09 && Math.abs(rise) < 5);
-    const reach = Math.hypot(pose.elbowX-pose.wristX, pose.elbowY-pose.wristY);
-    assert.ok(reach > 105 && reach < 145);
-    assert.ok(pose.elbowY > pose.wristY && y+85 < 800);
-    assert.ok(Math.abs(pitch-previous.pitch) < .004);
-    assert.ok(Math.hypot(x-previous.x,y-previous.y) < 3.1);
-    previous = pose;
+    const t = frame/30;
+    const p = sipPose(t);
+    const dx = p.x + 43*Math.cos(p.a) - p.headX, dy = p.y + 43*Math.sin(p.a) - p.headY;
+    const u = dx*Math.cos(p.pitch) + dy*Math.sin(p.pitch);
+    const v = dy*Math.cos(p.pitch) - dx*Math.sin(p.pitch);
+    // The drawn lip is at (-98,72). The outer ink strokes meet before
+    // the filled shapes do. Keep the rim outside the face through release.
+    assert.ok(u <= -99.99);
+    const gap = Math.hypot(u+100,v-72);
+    if (t >= 4.32 && t <= 5.68) assert.ok(gap < .01);
+    if (t <= 3.9 || t >= 6.1) assert.ok(gap > 4);
+    assert.ok(Math.abs(Math.hypot(p.elbowX-837,p.elbowY-689)-155) < .001);
+    assert.ok(Math.abs(Math.hypot(p.elbowX-p.wristX,p.elbowY-p.wristY)-126) < .001);
+    assert.ok(p.elbowY > p.wristY);
+    assert.ok(Math.abs(p.pitch-previous.pitch) < .004);
+    assert.ok(Math.hypot(p.x-previous.x,p.y-previous.y) < 2);
+    previous = p;
   }
-  assert.deepEqual(sipPose(12),sipPose(0));
+  assert.deepEqual(sipPose(12),rest);
 });
 
 test("both arms reach together without stretching the bones or reversing an elbow", () => {

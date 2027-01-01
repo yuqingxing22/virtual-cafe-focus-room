@@ -1,4 +1,21 @@
 @font-face {
+  font-family: Playfair;
+  src: url("/fonts/Playfair/Playfair.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Faculty;
+  src: url("/fonts/Faculty/Faculty.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: Notebook;
+  src: url("/fonts/Notebook/Notebook.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
   font-family: Outfit;
   src: url("/fonts/Outfit/Outfit.ttf") format("truetype");
   font-weight: 100 900;
@@ -13,7 +30,7 @@
 
 .studio {
   --ink: #222120;
-  --paper: #fffefb;
+  --paper: #fcfaf5;
   --muted: #5d6161;
   --glass: rgb(253 254 255 / 66%);
   --rim: inset 0 1px 2px #fff, inset 0 -2px 5px #596b7712, 0 0 0 1px #43515f0a;
@@ -28,9 +45,11 @@
   color: var(--ink);
   font: 500 1rem/1.4 Outfit, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   justify-items: center;
-  padding: max(18px, 3.4svh) var(--edge) max(24px, 5svh, env(safe-area-inset-bottom));
+  padding: max(18px, 3.4svh) var(--edge) max(32px, 6svh);
+  position: relative;
+  isolation: isolate;
 }
 .studio button, .studio a {
   font: inherit;
@@ -60,14 +79,15 @@
   align-items: center;
   justify-content: center;
 }
+.studio-head { position: relative; z-index: 1; }
 .studio-head, .studio-row { width: 100%; justify-content: space-between; gap: 12px; }
 .studio-head h1 {
-  font: 700 38px/1 Caveat, cursive;
+  font: italic 650 36px/1.1 Playfair, Georgia, serif;
   letter-spacing: -.04em;
   gap: 10px;
   white-space: nowrap;
 }
-.studio-head h1 svg { width: 45px; height: 45px; }
+.studio-head h1 img { width: 50px; height: 50px; }
 .studio-head > div, .studio-dock, .studio-sheet > div, .studio-video, .timer-actions .ink-icon {
   border: 1px solid #ffffffed;
   background: var(--glass);
@@ -88,9 +108,11 @@
 
 .studio-desk {
   display: grid;
-  grid-template-columns: 56% 44%;
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
   align-items: center;
-  width: min(100%, 1320px, 147svh);
+  width: min(100%, 1370px, 170svh);
+  padding-inline: 70px 12px;
+  gap: 4%;
   padding-block: 5px 20px;
 }
 .studio-art {
@@ -102,7 +124,7 @@
   mix-blend-mode: multiply;
 }
 .studio-picture {
-  width: min(100%, 69svh, max(290px, 91svh - 182px));
+  width: min(100%, 76svh, max(280px, 91svh - 145px));
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -112,24 +134,29 @@
 .studio-picture img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.018); }
 /* Pixi updates its inline pixel size on the next frame. Fit the current artwork even mid-resize. */
 .studio-picture canvas { min-width: 100%; max-width: 100%; min-height: 100%; max-height: 100%; }
-.studio-art figcaption { gap: 10px; margin-top: -8px; }
+.studio-art figcaption { gap: 10px; margin-top: -5px; }
 .studio-art figcaption .ink-icon svg { width: 19px; }
 .studio .art-name { gap: 9px; min-height: 42px; font: 650 25px/1 Caveat, cursive; }
-.studio .art-name svg { fill: #ffdf90; stroke-width: 1.8; }
+.studio .art-name span, .mix-play strong, .studio-gallery span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.studio .art-name { max-width: 66%; min-width: 0; }
+.mix-play .studio-button { flex: none; }
 .studio .art-name:hover { text-decoration: underline var(--accent) 3px; text-underline-offset: 6px; }
 .studio-clock {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 36px;
+  padding: clamp(46px, 7svh, 76px) 5% clamp(50px, 7svh, 76px);
   container-type: inline-size;
+  width: min(100%, 495px);
+  justify-self: center;
+  isolation: isolate;
 }
-.clock-modes { gap: clamp(18px, 5.6cqw, 36px); }
+.clock-modes { gap: clamp(14px, 5.2cqw, 30px); }
 .clock-modes button {
   position: relative;
   isolation: isolate;
-  font-size: clamp(16px, 3.65cqw, 20px);
+  font-size: clamp(15px, 4.2cqw, 19px);
   font-weight: 500;
   letter-spacing: -.02em;
   color: var(--muted);
@@ -146,15 +173,17 @@
 }
 .digits, .studio-done {
   position: relative;
-  font-weight: 550;
-  font-size: min(26.2cqw, 148px);
+  font: 400 min(28cqw, 138px)/1.12 Faculty, Outfit, sans-serif;
   line-height: 1.08;
-  letter-spacing: .01em;
+  letter-spacing: -.062em;
   font-variant-numeric: tabular-nums;
   margin: 3.2cqw 0 4.8cqw;
 }
 .studio .digits button { letter-spacing: inherit; line-height: inherit; font-variant-numeric: inherit; }
 .digits[data-long="true"] { font-size: 21cqw; }
+.timer-face { display: flex; letter-spacing: normal; text-align: center; }
+.timer-face span { width: .676em; }
+.timer-face .separator { width: .285em; }
 .digits svg {
   position: absolute;
   width: .26em;
@@ -164,11 +193,11 @@
   stroke-width: 4.6;
   stroke-linecap: round;
 }
-.studio-done { display: grid; gap: 12px; font-size: 8cqw; text-align: center; letter-spacing: -.025em; }
+.studio-done { font-family: Outfit, Notebook, sans-serif; display: grid; gap: 12px; font-size: 8cqw; text-align: center; letter-spacing: -.025em; }
 .studio-task, .rest-hint {
   gap: 12px;
   min-height: 45px;
-  width: min(71%, 340px);
+  width: min(81%, 342px);
   justify-content: flex-start;
   border-bottom: 1.5px dashed #99958f;
   color: var(--muted);
@@ -207,50 +236,73 @@
 .timer-actions .studio-button svg { width: 19px; }
 .studio .studio-button:hover { background-color: color-mix(in srgb, var(--accent), white 14%); }
 .studio .studio-button:active, .timer-actions .ink-icon:active { box-shadow: var(--rim); }
-.studio-notice { position: absolute; bottom: 0; }
+.studio-notice { position: absolute; bottom: 12px; }
+/* Off the bottom edge, away from the Mac Dock. */
 .studio-tray {
-  position: relative;
-  z-index: 2;
-  width: min(100%, clamp(620px, 48vw, 740px));
-  --panel-width: min(460px, 100%);
+  position: fixed;
+  inset: 50% auto auto clamp(18px, 2.5vw, 48px);
+  transform: translateY(-50%);
+  z-index: 3;
 }
 .studio-dock {
   position: relative;
+  flex-direction: column;
+  gap: 5px;
   padding: 7px;
-  border-radius: 60px;
-  background-image: linear-gradient(115deg, #c6dff547, #b0ead145 33%, #f4c1b744 67%, #f5dfa652);
+  border-radius: 34px;
+  background-image: linear-gradient(165deg, #c6dff54a, #b0ead14a 33%, #f4c1b745 67%, #f5dfa653);
   box-shadow: var(--rim), 0 16px 36px -10px #253b532b, 0 3px 8px #2438510c;
 }
 .studio-dock button {
-  flex: 1;
   position: relative;
   isolation: isolate;
-  gap: 10px;
-  padding: 10px 0;
-  font-size: 17px;
-  font-weight: 550;
-  border-radius: 40px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
 }
 .dock-lens {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: #ffffffb8;
+  background: #ffffffce;
   box-shadow: var(--rim), 0 3px 9px #33435218;
 }
 .studio-dock .tool-icon { display: grid; }
-.studio-dock svg { width: 34px; height: 34px; }
-.studio-dock button[data-on="true"]::after {
+.studio-dock .tool-icon svg { width: 35px; height: 35px; }
+.studio-dock .fold-dock { height: 38px; opacity: .75; }
+.studio-dock .fold-dock svg { width: 19px; }
+.studio-tray[data-folded=true] .fold-dock { width: 29px; }
+.studio-dock button[data-on="true"]::after, .studio-head [data-update=true]::after {
   content: "";
-  width: 6px; height: 6px;
+  width: 7px; height: 7px;
   background: #349267;
   position: absolute;
-  top: 14%; right: 13%;
+  top: 10%; right: 9%;
   border-radius: 50%;
 }
-
-.tool-backdrop { position: fixed; inset: 0; background: #3341550c; }
+.studio-head [data-update] { position: relative; }
+.studio-dock button::before {
+  position: absolute;
+  content: attr(data-tip);
+  left: calc(100% + 15px);
+  background: var(--ink);
+  color: white;
+  padding: 6px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+  border-radius: 12px;
+  box-shadow: var(--lift);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .13s;
+}
+@media (hover: hover) {
+  .studio-dock button:hover::before { opacity: 1; transition-delay: .24s; }
+}
+.studio-dock button:focus-visible::before { opacity: 1; }
+.studio-dock button[aria-controls]::before, .studio-dock:has(:hover) button:not(:hover)::before { display: none; }
+.tool-backdrop { position: absolute; inset: -120vh -120vw; background: #3341550a; }
 .studio-sheet {
   background: transparent;
   padding: 0;
@@ -276,20 +328,14 @@
 .studio-sheet .ink-icon { margin-right: -8px; background: #5c6d7c0c; width: 36px; height: 36px; }
 .studio-sheet.tool-panel {
   position: absolute;
-  --anchor: calc(100% * var(--center) - var(--panel-width) / 2);
-  inset: auto auto calc(100% + 14px) var(--anchor);
-  transform-origin: center bottom;
-  width: var(--panel-width);
+  inset: 50% auto auto calc(100% + 21px);
+  width: min(452px, calc(100vw - 135px));
+  translate: 0 -50%;
+  transform-origin: left center;
   margin: 0;
 }
-/* Keep the clock in view even on a short laptop screen. */
-@media (min-width: 981px) {
-  .tool-panel[data-tool="sound"] {
-    left: min(var(--anchor), 50% + min(10vw, 15svh) - var(--panel-width));
-  }
-}
 .tool-panel > div {
-  --available: calc(100svh - max(5svh, 24px, env(safe-area-inset-bottom)) - 104px - env(safe-area-inset-top));
+  --available: min(84svh, 775px);
   max-height: var(--available);
   grid-template-rows: auto minmax(0, 1fr);
   padding-bottom: 0;
@@ -337,32 +383,53 @@
 .studio .ink-link, .studio .info-links { color: var(--muted); text-decoration: underline; font-size: 14px; white-space: nowrap; }
 .studio .studio-sheet [role="alert"] { color: #a13723; font-size: 14px; }
 .studio-sheet .studio-button[aria-disabled=true] { opacity: .5; }
-.studio-gallery, .studio-presets, .studio-stations {
+.studio-gallery, .studio-presets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
-.studio-gallery button, .studio-presets button, .studio-stations button {
+.studio-gallery > div { position: relative; }
+.studio-gallery button[aria-pressed], .studio-presets button {
   display: grid;
+  width: 100%;
   position: relative;
   align-content: center;
   justify-items: center;
   gap: 8px;
-  background: #ffffff8c;
-  border: 1px solid #ffffffc9;
-  border-radius: 16px;
+  background: #ffffffb8;
+  border: 1px solid #fff;
+  border-radius: 14px;
   min-height: 44px;
   font-size: 14px;
-  padding: 10px 4px;
+  padding: 10px 5px;
+  box-shadow: 0 2px 6px #4035240a;
 }
-.studio-gallery img, .studio-stations svg { width: 90%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
-.studio-stations svg { width: 68%; border-radius: 6px; }
-.studio-gallery svg { position: absolute; right: 5px; top: 5px; background: var(--accent); border-radius: 50%; padding: 2px; }
-.studio-sheet :is(.studio-gallery, .studio-stations, .studio-presets) button:hover { background: #fff; }
-.studio-sheet :is(.studio-gallery, .studio-stations, .studio-presets) button[aria-pressed=true] {
+.studio-gallery img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
+.studio-gallery .selected-photo { position: absolute; left: 4px; top: 4px; background: var(--accent); border-radius: 50%; padding: 2px; }
+.studio-sheet :is(.studio-gallery, .studio-presets) button:hover { background: white; }
+.studio-sheet :is(.studio-gallery, .studio-presets) button[aria-pressed=true] {
   background: var(--wash);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 72%, #20384a);
 }
+.studio-sheet .import-photo {
+  border: 1.5px dashed #51605861;
+  border-radius: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  padding: 12px;
+}
+.import-photo small { font-size: 12px; margin-left: auto; }
+.studio-sheet .import-photo:hover { background: var(--wash); }
+.studio-sheet h3 { margin: 0 0 12px; font-size: 15px; }
+.studio-gallery .delete-photo, .remove-photo {
+  position: absolute; top: 4px; right: 4px;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffffeb; border-radius: 15px; color: #9e3933;
+  box-shadow: var(--lift); min-width: 30px; height: 30px;
+}
+.remove-photo button { font-size: 12px; padding: 5px; display: grid; }
 .studio-presets:has(:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
 .studio-tabs, .studio-sheet .time-slots {
   display: flex;
@@ -451,7 +518,7 @@
 .studio .stamp.filled { background: var(--accent); border-color: var(--ink); }
 .studio .log-line span { flex: 1; overflow-wrap: anywhere; }
 .studio .log-line strong { font-weight: 500; }
-.studio:lang(zh) .art-name { font-family: inherit; font-size: 16px; font-weight: 550; }
+.studio:lang(zh) .art-name { font: 400 22px/1.4 Notebook, system-ui; }
 .studio:lang(zh) .timer-actions .studio-button { font-size: 18px; }
 
 @media (min-width: 761px) and (max-width: 1480px) {
@@ -470,12 +537,9 @@
     padding: 20px 20px max(28px, env(safe-area-inset-bottom));
   }
   .studio-task { width: 85%; }
-  .studio-desk { grid-template-columns: 52% 48%; }
-  .studio-sheet.tool-panel {
-    --panel-width: min(100%, 484px);
-    left: calc((100% - var(--panel-width)) * var(--align));
-    transform-origin: calc(100% * var(--center)) bottom;
-  }
+  .studio-desk { grid-template-columns: 49% 49%; gap: 2%; padding-inline: 65px 0; }
+  .studio-tray { left: 14px; }
+  .studio-dock button { width: 46px; height: 46px; }
   .tool-panel > div { padding: 24px 20px 0; }
   .tool-heading::before {
     content: "";
@@ -492,12 +556,12 @@
     --edge: 16px;
     padding-block: max(12px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-bottom));
   }
-  .studio-head h1 { font-size: 29px; gap: 7px; }
-  .studio-head h1 svg { width: 34px; }
+  .studio-head h1 { font-size: clamp(20px, 6.8vw, 28px); gap: 7px; }
+  .studio-head h1 img { width: 36px; height: 36px; }
   .studio-head > div { gap: 0; padding: 2px; }
   .studio-head .ink-icon { width: 38px; height: 38px; }
   .studio-head .ink-icon svg { width: 20px; }
-  .studio-desk { grid-template-columns: 100%; align-content: center; justify-items: center; gap: 2.2svh; padding-block: 6px 24px; }
+  .studio-desk { grid-template-columns: 100%; align-content: center; justify-items: center; gap: 2.2svh; padding: 68px 0 22px; }
   .studio-clock { width: min(100%, 425px); padding: 0; }
   .studio-picture { width: min(99%, 40svh); }
   .studio-art figcaption { gap: 4px; margin-top: -7px; }
@@ -514,13 +578,23 @@
   .timer-actions .ink-icon { width: 47px; height: 47px; }
   .timer-actions .ink-icon svg { width: 21px; }
   .studio .studio-notice { bottom: -22px; font-size: 12px; }
-  .studio-tray { width: min(100%, 420px); }
-  .studio-dock { padding: 4px; border-radius: 27px; }
-  .studio-dock button { flex: 1; border-radius: 21px; padding: 6px 0; flex-direction: column; gap: 3px; font-size: 13px; }
-  .studio-dock svg { width: 27px; height: 27px; }
+  .studio-tray { position: absolute; inset: 66px auto auto 50%; transform: translateX(-50%); }
+  .studio-sheet.tool-panel {
+    inset: calc(100% + 12px) auto auto 50%;
+    translate: -50% 0;
+    width: min(94vw, 460px);
+    transform-origin: calc(100% * var(--center)) top;
+  }
+  .tool-panel > div { --available: calc(100svh - 150px - env(safe-area-inset-bottom)); }
+  .studio-dock .fold-dock { width: 36px; height: 42px; }
+  .studio-dock .fold-dock svg { transform: rotate(90deg); }
+  .studio-dock button::before { left: auto; top: calc(100% + 10px); }
+  .studio-dock { padding: 4px 8px; flex-direction: row; border-radius: 28px; }
+  .studio-dock button { width: 48px; height: 43px; }
+  .studio-dock .tool-icon svg { width: 30px; height: 30px; }
   .studio-video { position: static; margin-top: 20px; }
   .studio:has(.studio-video) .studio-picture { width: 19svh; }
-  .studio:has(.studio-video) .studio-desk { padding-block: 10px 20px; gap: 0; }
+  .studio:has(.studio-video) .studio-desk { padding-block: 68px 20px; gap: 0; }
   .studio .studio-sheet button { font-size: 14px; }
   .studio-sheet .studio-tabs button, .studio-sheet .time-slots button { padding: 9px 6px; }
   .studio .sound-slider { grid-template-columns: 44% 1fr; }
@@ -546,9 +620,9 @@
 }
 @media (max-height: 700px) and (max-width: 760px) {
   .studio { padding-block: 6px max(12px, env(safe-area-inset-bottom)); }
-  .studio-desk { padding-block: 0 14px; }
+  .studio-desk { padding-block: 68px 14px; }
   .studio-picture { width: min(96%, max(140px, 80svh - 310px)); }
   .studio-art figcaption { margin-top: -4px; }
-  .studio-dock button { font-size: 12px; }
+  .studio-tray { top: 54px; }
   .studio .studio-notice { position: static; margin-top: 6px; }
 }

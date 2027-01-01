@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { ExternalLink, Pause, Play, SkipBack, SkipForward, Volume2, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { ExternalLink, Pause, Play, SkipBack, SkipForward, Volume2, X, ChevronLeft, ChevronRight } from "./PenIcons.jsx";
+import { motion, SPRING } from "../motion/index.js";
+import { usePrefersReducedMotion } from "../lib/reducedMotion.js";
 import { JAZZ_STATIONS } from "../data/jazzStations.js";
 import { StationCover } from "../components/IPod/covers.jsx";
 import { useStationPlayer } from "../components/IPod/useStationPlayer.js";
@@ -61,18 +63,73 @@ export function useStudioMusic() {
   };
 }
 
-function Jazz({ music, copy, lang }) {
+function Records({ music, lang, t }) {
+  const [front, setFront] = useState(music.station);
+  const count = JAZZ_STATIONS.length;
+  const reduced = usePrefersReducedMotion();
+  const wheel = useRef(0);
+  const move = (step) => setFront((index) => (index + step + count) % count);
+  const selected = JAZZ_STATIONS[front];
+  const spin = front === music.station && music.jazz.playing && !reduced;
+  return <div className="records" onKeyDown={(e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (e.target.classList.contains("sleeve")) e.currentTarget.querySelector(".record-title").focus();
+      move(e.key === "ArrowRight" ? 1 : -1);
+    }
+  }} onWheel={(e) => {
+    if (Math.abs(e.deltaX) > Math.max(12, Math.abs(e.deltaY)) && Date.now() - wheel.current > 360) {
+      wheel.current = Date.now();
+      move(Math.sign(e.deltaX));
+    }
+  }}>
+    <motion.div className="record-stack" drag={reduced ? false : "x"} dragMomentum={false}
+      dragConstraints={{ left: 0, right: 0 }} dragElastic={.42}
+      onPanEnd={(_, { offset, velocity }) => {
+        if (Math.abs(offset.x) > Math.max(14, Math.abs(offset.y)) &&
+          (Math.abs(offset.x) > 40 || Math.abs(velocity.x) > 300)) move(-Math.sign(offset.x));
+      }}>
+      {JAZZ_STATIONS.map((entry, i) => {
+        const gap = (i - front + count * 1.5) % count - count / 2;
+        const distance = Math.abs(gap);
+        const active = !distance;
+        return <motion.button key={entry.id} className="sleeve" initial={false}
+          aria-label={entry.name[lang]} aria-pressed={i === music.station && music.jazz.playing}
+          aria-hidden={distance > 1} tabIndex={active ? 0 : -1}
+          style={{ zIndex: count - distance, pointerEvents: distance > 1 ? "none" : "auto" }}
+          animate={{ x: (gap * 92 - (active ? 13 : 0)) + "%", y: active ? 0 : 13,
+            scale: active ? 1 : .75, rotate: active ? -4 : gap * 10, opacity: active ? 1 : distance === 1 ? .72 : 0 }}
+          transition={reduced ? { duration: 0 } : SPRING.press}
+          onClick={() => active ? music.play(i) : setFront(i)}>
+          <motion.span className="vinyl" animate={{ x: active ? "35%" : "0%" }}
+            transition={reduced ? { duration: 0 } : SPRING.soft}>
+            <motion.span animate={{ rotate: active && spin ? 360 : 0 }}
+              transition={active && spin ? { duration: 6, repeat: Infinity, ease: "linear" } : { duration: 0 }} />
+          </motion.span>
+          <StationCover station={entry} decorative />
+        </motion.button>;
+      })}
+    </motion.div>
+    <div className="record-pick">
+      <button aria-label={t.previousRecord} onClick={() => move(-1)}><ChevronLeft size={20} /></button>
+      <button className="record-title" onClick={() => music.play(front)} aria-label={selected.name[lang] + " · " +
+        (front === music.station && music.jazz.playing ? t.stop : t.music)}>
+        {front === music.station && music.jazz.playing ? <Pause size={17} /> : <Play size={17} />}
+        <span aria-live="polite">{selected.name[lang]}</span>
+      </button>
+      <button aria-label={t.nextRecord} onClick={() => move(1)}><ChevronRight size={20} /></button>
+    </div>
+    <div className="record-dots" aria-hidden="true">{JAZZ_STATIONS.map((entry, i) =>
+      <i key={entry.id} data-selected={i === front} />)}</div>
+  </div>;
+}
+
+function Jazz({ music, copy, lang, t }) {
   const { jazz, station, play } = music;
   const item = JAZZ_STATIONS[station];
   const track = item.tracks[jazz.trackIndex];
   return <>
-    <div className="studio-stations">
-      {JAZZ_STATIONS.map((entry, i) =>
-        <button key={entry.id} aria-pressed={i === station} onClick={() => play(i)}>
-          <StationCover station={entry} decorative />
-          {entry.name[lang]}
-        </button>)}
-    </div>
+    <Records music={music} lang={lang} t={t} />
     <div className="studio-track">
       <div><strong>{track.title}</strong><small>{track.artist}</small></div>
       <button aria-label={copy.prevTrack} onClick={() => jazz.stationIndex === null ? play(station) : jazz.skip(-1)}><SkipBack /></button>
@@ -117,7 +174,7 @@ export function StudioMusic({ music, copy, t, lang, close }) {
           {tab === "jazz" ? t.jazz : tab}
         </button>)}
     </div>
-    {music.source === "jazz" && <Jazz music={music} copy={copy} lang={lang} />}
+    {music.source === "jazz" && <Jazz music={music} copy={copy} lang={lang} t={t} />}
     {music.source === "Spotify" && <Spotify music={music} t={t} />}
     {music.source === "YouTube" && <>
       <div className="studio-presets">

@@ -2,7 +2,7 @@ import { Coffee } from "lucide-react";
 import { formatMinutes } from "../lib/format.js";
 import { STAMPS_PER_CARD, countStamps } from "../lib/visits.js";
 
-function StampCard({ visits, copy, highlightLast = false, note = null }) {
+function StampCard({ visits, copy, highlightLast = false, note = null, Stamp = Coffee }) {
   const stamps = countStamps(visits);
   const filled = stamps === 0 ? 0 : ((stamps - 1) % STAMPS_PER_CARD) + 1;
   const cardNumber = Math.max(1, Math.ceil(stamps / STAMPS_PER_CARD));
@@ -28,7 +28,7 @@ function StampCard({ visits, copy, highlightLast = false, note = null }) {
               className={`stamp${isFilled ? " filled" : ""}${isNew ? " new" : ""}`}
               key={index}
             >
-              {isFilled && <Coffee aria-hidden="true" />}
+              {isFilled && <Stamp aria-hidden="true" />}
             </span>
           );
         })}

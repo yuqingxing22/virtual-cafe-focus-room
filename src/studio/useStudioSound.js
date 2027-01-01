@@ -3,6 +3,7 @@ import { useAmbientAudio } from "../audio/useAmbientAudio.js";
 import { assetPath } from "../lib/paths.js";
 import { readStored, writeStored } from "../lib/storage.js";
 import { TIME_SLOTS } from "../lib/timeSlot.js";
+import { useWallpapers } from "./wallpapers.js";
 
 const presets = [
   { seat: "window", slot: "morning", color: "#a6e6c3",
@@ -18,7 +19,7 @@ export const ROOMS = [6, 5, 4, 1, 2, 3].map((id) => ({
 
 const roomKey = "cafe-focus-studio-room";
 const mixKey = (room) => "cafe-focus-studio-mix-" + room.id;
-const validRoom = (id) => ROOMS.some((room) => room.id === id);
+const validRoom = (id) => ROOMS.some((room) => room.id === id) || id.startsWith("local-");
 const defaults = ({ mix, slot }) => ({ mix, slot });
 
 function readMix(room, restored) {
@@ -35,13 +36,16 @@ function readMix(room, restored) {
 }
 
 export function useStudioSound(restored) {
-  const [room, choose] = useState(() => {
-    const id = readStored(roomKey, "6", validRoom);
-    return ROOMS.find((item) => item.id === id);
-  });
-  const [mixes, setMixes] = useState(() => ROOMS.map((item) => readMix(item, item === room ? restored : null)));
-  const index = ROOMS.indexOf(room);
-  const { slot, mix } = mixes[index];
+  const library = useWallpapers();
+  const rooms = useMemo(() => [...ROOMS, ...library.pictures.map((pic) => ({ ...presets[1], ...pic }))],
+    [library.pictures]);
+  const [selected, select] = useState(() => readStored(roomKey, "6", validRoom));
+  const index = Math.max(0, rooms.findIndex((entry) => entry.id === selected));
+  const room = rooms[index];
+  const [mixes, setMixes] = useState(() => ({
+    [selected]: readMix({ ...(selected.startsWith("local-") ? presets[1] : room), id: selected }, restored),
+  }));
+  const { slot, mix } = useMemo(() => mixes[room.id] ?? readMix(room), [room, mixes]);
   const modes = useMemo(() => ({ time: slot, jazz: "cafe" }), [slot]);
   const audio = useAmbientAudio(mix, modes);
   const [auto, setAuto] = useState(() => readStored("cafe-focus-studio-asmr",
@@ -49,11 +53,15 @@ export function useStudioSound(restored) {
     (value) => ["on", "off"].includes(value)) === "on");
 
   useEffect(() => {
+    if (room.id !== selected) return;
     writeStored(roomKey, room.id);
     writeStored(mixKey(room), JSON.stringify({ slot, mix }));
-  }, [room, slot, mix]);
+  }, [room, selected, slot, mix]);
 
-  const change = (next) => setMixes((all) => all.map((value, i) => i === index ? next : value));
+  const change = (next) => {
+    if (room.id !== selected) select(room.id);
+    setMixes((all) => ({ ...all, [room.id]: next }));
+  };
   const toggle = () => {
     if (audio.enabled) audio.stopAudio();
     else audio.ensureAudio();
@@ -62,7 +70,19 @@ export function useStudioSound(restored) {
   };
 
   return {
-    ...audio, room, index, choose, auto, toggle, layerMix: mix, timeSlot: slot,
+    ...audio, room, rooms, index, choose: (item) => select(item.id), auto, toggle, layerMix: mix, timeSlot: slot,
+    library,
+    async upload(file) {
+      const id = await library.add(file);
+      if (!id) return false;
+      select(id);
+      return true;
+    },
+    async remove(item) {
+      if (!item.personal || !await library.remove(item.id)) return;
+      select((current) => current === item.id ? ROOMS[0].id : current);
+      try { localStorage.removeItem(mixKey(item)); } catch { /* Private browsing. */ }
+    },
     reset: () => change(defaults(room)),
     setSlot: (value) => change({ mix, slot: value }),
     setLevel(key, value) {

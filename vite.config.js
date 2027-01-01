@@ -7,6 +7,12 @@ import react from "@vitejs/plugin-react";
 const dropPngMasters = () => ({
   name: "drop-png-masters",
   apply: "build",
+  generateBundle() {
+    if (process.env.VITE_APP_VERSION) {
+      this.emitFile({ type: "asset", fileName: "studio-version.json",
+        source: JSON.stringify({ version: process.env.VITE_APP_VERSION }) });
+    }
+  },
   closeBundle() {
     const files = [
       ...globSync("dist/assets/scenes/**/*.png"),

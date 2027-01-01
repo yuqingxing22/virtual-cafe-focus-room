@@ -4,6 +4,8 @@
 
 Run both checks after each deploy. `smoke.mjs` opens the classic café at `?cafe`. `studio.mjs` checks the default Studio, animation and reduced motion, ASMR presets, focus and break timing, jazz and link validation. It does not play third-party media. Use `scripts/visual-check/` to compare café builds state by state.
 
+The Studio test uses a temporary browser profile. It imports a local canvas capture, verifies the saved mix, removes the picture and checks the memo, folding tools, record picker and mobile layout.
+
 Playwright is not a project dependency. Install it once in a scratch folder, copy the script there and run it from it:
 
 ```bash

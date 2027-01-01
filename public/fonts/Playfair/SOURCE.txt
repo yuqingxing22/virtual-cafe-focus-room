@@ -1,0 +1,22 @@
+Playfair Display Italic
+Version 1.203
+Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display".
+原始 OFL 1.1 许可随字体核对。
+Matched to the original OFL 1.1 license.
+
+SIL Open Font License 1.1
+原版字体与所附声明请一并保留。请勿单独售卖字体。
+Keep the original font and accompanying notices together. Do not sell the font on its own.
+https://github.com/google/fonts/tree/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/playfairdisplay
+https://github.com/google/fonts/blob/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf
+
+PlayfairDisplay-Italic[wght].ttf
+SHA-256  a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b
+
+OFL.txt
+https://github.com/google/fonts/blob/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/playfairdisplay/OFL.txt
+
+SHA-256  566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e
+
+TypeRoom #12 · PlayfairDisplay-Italic
+Studio file Playfair.ttf a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b

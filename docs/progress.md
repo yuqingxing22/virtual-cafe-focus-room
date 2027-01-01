@@ -65,6 +65,8 @@
 
 ### 2026-12-31
 
+- Focus Studio 桌面工作室。桌面左侧和手机顶部是可折叠的手绘图标栏。计时纸支持收起、刻度尺和荧光笔配色。六台爵士可横滑选封套，点击播放。便签保存在本机。导入的 JPEG、PNG、WebP 在 IndexedDB 管理，不传到网站，每张照片都有独立混音。更新内置图时维持原编号，追加 `useStudioSound.js` 的 ROOMS、双语名称和相应画布效果。正式构建由 VITE_APP_VERSION 输出版本标记，空闲时可通过设置更新。试字间 #12 Playfair Display Italic、#607 Faculty Glyphic 和 #14 小赖字体的 UI 子集均本地托管，许可、来源与摘要在 `public/fonts`。交互检查见 `scripts/smoke-test/studio.mjs`。
+
 - 新增 Focus Studio 的 macOS 在线客户端源码和耳机猫图标。构建、桌面层切换和本机验证见 `macOS/README.md`。网站更新会在下次载入时进入客户端，无需为每次壁纸更新重发原生包。已在 Apple Silicon 构建并用独立 WKWebView 验证首页和 IndexedDB。
 
 - Focus Studio 的磨玻璃底栏和工具面板在 `src/studio/StudioDock.jsx`，玻璃样式限定在 `src/styles/studio.css`。四个工具可以直接切换，Esc、重复点按、点空白处和下拉面板标题都能关闭，音量滑块不触发下拉手势。桌面和手机已验证，`scripts/smoke-test/studio.mjs` 补了面板位置、键盘焦点和计时中的切换检查。沿用原来的本地字体与音频。
@@ -168,8 +170,6 @@
 ## 待办
 
 - macOS 目前提供本机构建包。公开分发前需处理 Developer ID 签名和公证。
-
-- Studio 字体候选已用真实菜单和计时数字试排，等用户选定再替换。A 为霞鹜漫黑、DM Sans 和 Caveat，B 为寒蝉半圆体和 Bricolage Grotesque，C 为霞鹜文楷 GB 屏幕阅读版、Jost 和 Caveat。
 
 - Studio 的 Spotify 站内播放待用户确认第三方播放器后再接入。目前支持打开歌曲、专辑或歌单链接。用户选择去 Spotify 后，可在另一个标签或 Spotify 应用控制音乐。
 

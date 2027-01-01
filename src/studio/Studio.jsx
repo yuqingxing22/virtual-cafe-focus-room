@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ChevronLeft, ChevronRight, Maximize, Minimize, Pause, Play,
   RotateCcw, Settings, SlidersHorizontal, Square, Volume2, VolumeX, Minus, Plus,
@@ -82,16 +82,15 @@ function AnimatedScene(props) {
 
 function Artwork({ t, sound, playing, animated, away, seated }) {
   const { room, rooms, index, choose } = sound;
-  const picture = useRef(null);
   const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
   const title = away ? (away === "short" ? t.coffeeScene : t.stretchScene) : room.name || t.rooms[index];
   const id = room.personal ? "6" : room.id;
   return <figure className="studio-art" aria-live="polite" aria-label={title} data-scene={away || "desk"}>
     {(!room.personal || away) && <div className="studio-picture">
       <motion.div key={room.id} variants={fade} initial="hidden" animate="shown">
-        {!room.personal && <img ref={picture} src={room.src} alt="" draggable="false" fetchPriority="high" />}
+        {!room.personal && <img src={room.src} alt="" draggable="false" fetchPriority="high" />}
         {animated
-          ? <AnimatedScene id={id} picture={picture} rain={sound.layerMix.rain} playing={playing} away={away} seated={seated} />
+          ? <AnimatedScene id={id} rain={sound.layerMix.rain} playing={playing} away={away} seated={seated} />
           : <InkStill id={id} away={away} seated={away === "short"} />}
       </motion.div>
     </div>}

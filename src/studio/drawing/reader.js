@@ -1,19 +1,19 @@
 import { ink, peach, white } from "./pen.js";
 
-// Rear three-quarter view. Hair, cheek, nape and neckline stay on one axis.
-// Keep the chin and hairline together during a small nod.
+// Seated facing the window, seen over her left shoulder. Keep the ear on
+// the cup side, the ponytail at the nape and the lip on the jaw contour.
 export function reader({ path, oval, place }, x, y, scale, pitch = 0) {
   place(x,y,pitch,scale,()=>{
-    path("M-79 29Q-81 90 -44 94L-33 113Q31 140 75 102Q56 85 55 46Z",white);
-    path("M28 131Q59 125 78 109",null,3.2);
-    path("M-96 10C-106 -48 -60 -106 4 -98C75 -96 113 -38 99 20Q85 80 8 82Q-82 85 -96 10Z",ink);
-    path("M-37 -91C-10 -117 68 -68 75 9L62 13Q45 -63 -37 -91Z",white);
-    path("M-50 -51l-10 14M-49 -39l-4 7M65 -47l5 11",null,2.5,white);
-    oval(75,30,28,38,white);
-    path("M80 -7C53 1 55 64 84 65M49 14l10 -4M47 25l10 -4M47 36l10 -4M50 47l10 -4M57 56l8 -3",null,3.5);
-    path("M-61 60C-60 22 -8 16 7 53L-4 77Z",peach,3.6);
-    path("M-56 57C-28 28 -1 43 11 68C25 98 53 163 25 183C-10 212 -68 186 -63 131Q-71 76 -56 57Z",ink);
-    path("M-45 88q-6 17 -3 39M-40 105v12M9 112l7 28",null,2.8,white);
+    path("M-92 18Q-94 44 -88 63Q-78 91 -52 89L-38 116Q13 133 63 105L43 46Z",white);
+    path("M-30 126Q15 140 62 112",null,3.7);
+    path("M-98 6C-105 -51 -66 -102 2 -101C72 -103 116 -43 99 22Q84 85 8 81Q-81 74 -98 6Z",ink);
+    path("M-86 7C-86 -71 -17 -124 48 -91C-21 -97 -65 -43 -70 11Z",white);
+    path("M29 -61l10 12M35 -66l5 6M68 8l-13 10",null,2.8,white);
+    oval(-73,19,26,35,white);
+    path("M-74 -15C-51 -11 -47 47 -76 53M-51 3l-8 -2M-48 13l-9 -2M-48 23l-9 -2M-50 33l-8 -2M-56 43l-7 -3",null,3.4);
+    path("M5 65C5 20 67 17 80 53L72 75Z",peach,4);
+    path("M9 71C20 27 72 31 83 67C96 114 137 184 72 194C1 205 11 117 9 71Z",ink);
+    path("M31 81q-4 21 3 46M39 99l1 11M72 86q9 14 13 39",null,3,white);
   });
 }
 

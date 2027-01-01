@@ -24,7 +24,7 @@ function Animation({ away, seated, onReady, ...props }) {
     const c = clock.current;
     const dt = Math.min(.1, ticker.deltaMS / 1000);
     advance(c, away, dt);
-    renderFrame(surface.current, { ...props, sun: localLight(), catTime: c.catTime, penTime: c.penTime }, c);
+    renderFrame(surface.current, { ...props, sun: localLight() }, c);
     sprite.texture.source.update();
     if (!surface.current.ready) {
       surface.current.ready = true;

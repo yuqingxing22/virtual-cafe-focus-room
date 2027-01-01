@@ -53,6 +53,6 @@ export function cat(p, t, x, y, scale = 1, facing = 1) {
 }
 
 export function companion(p, scene) {
-  if (scene.id === "6") cat(p, scene.catTime ?? scene.time, 1038, 858);
-  else cat(p, scene.catTime ?? scene.time, 346, 724, .61, -1);
+  if (scene.id === "6") cat(p, scene.time, 1038, 858);
+  else cat(p, scene.time, 346, 724, .61, -1);
 }

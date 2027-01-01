@@ -4,7 +4,8 @@ import { ink, peach, white } from "./pen.js";
 // the cup side, the ponytail at the nape and the lip on the jaw contour.
 export function reader({ path, oval, place }, x, y, scale, pitch = 0) {
   place(x,y,pitch,scale,()=>{
-    path("M-92 18Q-94 44 -88 63Q-78 91 -52 89L-38 116Q13 133 63 105L43 46Z",white);
+    path("M-92 18Q-91 41 -100 54Q-104 60 -96 61L-94 63Q-94 68 -98 70Q-100 72 -96 74Q-93 75 -94 77Q-86 94 -56 92L-52 89L-38 116Q13 133 63 105L43 46Z",white);
+    path("M-97 72q4 2 9 0",null,2.7);
     path("M-30 126Q15 140 62 112",null,3.7);
     path("M-98 6C-105 -51 -66 -102 2 -101C72 -103 116 -43 99 22Q84 85 8 81Q-81 74 -98 6Z",ink);
     path("M-86 7C-86 -71 -17 -124 48 -91C-21 -97 -65 -43 -70 11Z",white);

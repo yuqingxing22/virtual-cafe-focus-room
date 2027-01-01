@@ -57,7 +57,7 @@ export function lamp({ path, oval, place }, x, y, scale) {
 
 export function chair({ path, wash }, occupied) {
   const fabric = wash(683,1140,"#fff5d5",butter);
-  path("M508 1140L505 1171Q504 1197 537 1186L548 1141M958 1135L963 1171Q969 1193 995 1179L994 1124", butter);
+  path("M562 1140L559 1171Q558 1197 591 1186L602 1141M958 1135L963 1171Q969 1193 995 1179L994 1124", butter);
   path("M454 985Q448 859 528 853C522 753 615 721 728 752C830 639 1042 619 1090 804Q1116 914 1024 1081Q1002 1169 634 1152Q402 1152 454 985Z",fabric,5);
   path("M530 851Q531 895 547 927M456 974Q512 909 664 920L910 942V1050Q579 1089 453 1050Z",butter);
   occupied?.();
@@ -85,14 +85,14 @@ export function livingRoom(p, scene, wide) {
     arch(p,scene,111,64,453,636);
     lamp(p,1124,1082,1);
   }
-  place(wide ? 4 : -17, wide ? 153 : 0,0,wide ? .82 : 1,()=>{
+  place(wide ? 4 : -11, wide ? 153 : 32,0,wide ? .82 : .955,()=>{
     path("M205 851L168 962Q164 987 186 977L229 848M412 846L430 947Q444 970 452 953L437 842",white);
     path("M93 819C85 773 500 771 488 825C481 867 92 866 93 819Z",white);
     path("M283 799Q274 771 298 769L425 771Q409 787 425 816L290 813Z",peach);
     path("M295 776Q287 755 300 745L357 730L461 740Q448 759 457 779L426 790L301 787Z",mint);
     path("M426 790Q419 771 428 757L461 740Q451 762 457 779Z",white);
     path("M298 746L427 757");
-    plant(p,221,819,1);
+    plant(p,wide ? 221 : 207,819,wide ? 1 : .93);
   });
-  place(wide ? 205 : 251,wide ? 1064 : 1109,0,wide ? .82 : 1,()=>sleepingCat(p,scene.time));
+  place(205,wide ? 1064 : 1109,0,wide ? .82 : .88,()=>sleepingCat(p,scene.time));
 }

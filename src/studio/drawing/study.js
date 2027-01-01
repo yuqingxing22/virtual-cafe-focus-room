@@ -89,7 +89,7 @@ export function drawStudy(p,scene) {
   }
   seat(p,cafe,false);
   companion(p,scene);
-  drawWriter(p,scene.penTime ?? scene.time,cafe);
+  drawWriter(p,scene.time,cafe);
   seat(p,cafe,true);
   if (scene.playing) {
     const f = scene.time * .38 % 1;

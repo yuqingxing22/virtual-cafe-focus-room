@@ -45,13 +45,6 @@ function penTip(t) {
   return { x, y: at(2)*(1-reset) - 4*pause - 18*lift, turn: at(3) + .12*lift, reset };
 }
 
-// Finish the stroke on paper before the lens leaves the desk, even mid-lift.
-export function landing(t) {
-  const phase = t % 7.6;
-  const end = phase > 5.76 ? 7.6 : Math.floor(phase / 1.5)*1.5 + 1.26;
-  return t + (end < phase ? end + .24 : end) - phase;
-}
-
 function write(p, t, cafe) {
   const { path, place } = p;
   const { x, y, turn, reset } = penTip(t);

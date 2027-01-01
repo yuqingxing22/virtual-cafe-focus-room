@@ -4,7 +4,7 @@
 
 ## 当前状态（更新于 2026-12-31）
 
-- **Focus Studio** 是默认首页。用户选中的「灯下夜读」「雨天咖啡馆」排在最前，六张壁纸的 PNG 母版与 WebP 见 `public/assets/scenes/studio/`。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`，动效在 `InkEffects.jsx`，样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
+- **Focus Studio** 是默认首页。内置只展示「灯下夜读」06 和「雨天咖啡馆」05。图源见 `public/assets/scenes/studio/`，早期作品保留归档。入口与恢复逻辑在 `src/App.jsx`，界面与独立的壁纸混音在 `src/studio/`，动效在 `InkEffects.jsx`，样式在 `src/styles/studio.css`，中英文在 `STUDIO_COPY`。经典咖啡馆从设置或 `/?cafe` 进入，已有会话优先恢复。冒烟脚本见 `scripts/smoke-test/README.md`。
 
 - **线上**：https://cafe.tempomyplanner.com/ ，已公开给真实用户。GitHub Pages 托管，自定义域名在 `public/CNAME`。`main` 有分支保护，只能通过 PR 合并；合并到 `main` 触发 `.github/workflows/pages.yml`，构建后强推到 `gh-pages` 分支，再由 GitHub 的 `pages build and deployment` 发布。两个加起来约一分半。
 - **音频**：Cloudflare R2 bucket `virtual-cafe-focus-room-audio`，自定义域名 https://audio.tempomyplanner.com/ ，72 个文件（28 个环境音和提示音，44 首爵士），对象 key 以 `audio/` 开头，全部有允许公开使用的许可（见 `docs/audio-credits.md`）。环境音分早晨、白天、夜晚三档，由用户手动选，不按时钟自动切换；规则在 `src/lib/timeSlot.js` 和 `src/audio/tracks.js`。GitHub 仓库变量 `VITE_AUDIO_BASE_URL` 指向这个域名，构建时写进代码。本地开发不设这个变量，回落到 `public/audio/`。
@@ -64,6 +64,8 @@
 ## 改动日志
 
 ### 2026-12-31
+
+- Studio 的操作图标统一为黑白线稿。秒表、咖啡杯和月亮对应专注、短休息和长休息，用户确认沿用原计时规则。模式、开始、暂停和继续只显示图标，悬停和键盘聚焦时显示本地化名称。内置壁纸仅保留 06、05 两个入口，个人图片仍可上传。恢复旧场景时保留计时器，回到 06，保留 06 原有混音。网页、主屏幕与 Mac 包共用 `public/icons/studio-ink.svg` 的耳机猫。验证包括本地构建、Chrome 桌面和 390px 手机预览、图标提示、壁纸切换和混音恢复。
 
 - Focus Studio 界面精简。保留手绘壁纸、侧栏图标和滑动唱片。计时器直接排在留白中，个人照片上加磨玻璃底。专注记录使用同一套玻璃面板，有记录时才显示集点进度。笔记和混音的本机存储键不变。Mac 桌面展示时隐藏不可点击的控件，先收起计时器可只看壁纸。试字间 #7 DM Sans 用于字标和英文界面，来源和 OFL 在 `public/fonts/DMSans`，计时使用系统等宽数字。样式在 `src/styles/studio.css` 和 `src/styles/studio-paper.css`。冒烟测试补充空记录、当日时长和预设、刻度、数字输入同步。
 
@@ -171,7 +173,7 @@
 
 ## 待办
 
-- macOS 目前提供本机构建包。桌面显示的调整随网站发布，客户端无需重装。公开分发前需处理 Developer ID 签名和公证。
+- macOS 目前提供本机构建包。工作室内容随网站更新，原生 Dock 和菜单栏的黑白图标随 1.0.1 包更新。公开分发前需处理 Developer ID 签名和公证。
 
 - Studio 的 Spotify 站内播放待用户确认第三方播放器后再接入。目前支持打开歌曲、专辑或歌单链接。用户选择去 Spotify 后，可在另一个标签或 Spotify 应用控制音乐。
 

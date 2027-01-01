@@ -89,9 +89,9 @@
   border-radius: 50%;
   flex: none;
 }
-.studio .ink-icon:hover, .studio-track button:hover { background: var(--wash); }
+.studio .ink-icon:hover, .studio-track button:hover { background: #1c1c1c0b; }
 .studio-head .ink-icon svg { width: 20px; height: 20px; stroke-width: 2; }
-.studio-head .ink-icon[aria-pressed="true"] { background: var(--wash); }
+.studio-head .ink-icon[aria-pressed="true"] { background: #1c1c1c10; }
 
 .studio-desk {
   display: grid;
@@ -117,7 +117,6 @@
   place-items: center;
 }
 .studio-picture > div { width: 100%; aspect-ratio: 1; position: relative; }
-.studio-picture > .wide-art { aspect-ratio: 4 / 3; }
 .studio-picture img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.018); }
 /* Pixi updates its inline pixel size on the next frame. Fit the current artwork even mid-resize. */
 .studio-picture canvas { min-width: 100%; max-width: 100%; min-height: 100%; max-height: 100%; }
@@ -143,22 +142,19 @@
 .clock-modes {
   padding: 3px;
   border-radius: 30px;
-  background: rgb(80 80 92 / 7%);
-  box-shadow: inset 0 1px 2px #26384305;
+  background: #2020250c;
+  box-shadow: inset 0 1px 2px #26384309;
 }
 .clock-modes button {
-  position: relative;
+  display: grid;
+  place-items: center;
   isolation: isolate;
-  font-size: clamp(13px, 3.8cqw, 15px);
-  font-weight: 500;
-  letter-spacing: -.015em;
-  color: var(--muted);
-  white-space: nowrap;
-  padding: 8px clamp(10px, 4cqw, 20px);
-  min-width: 5.7em;
+  width: clamp(58px, 15cqw, 66px);
+  height: 44px;
   border-radius: inherit;
 }
-.clock-modes button:hover, .clock-modes button[aria-pressed="true"] { color: var(--ink); }
+.clock-modes svg { width: 27px; height: 27px; opacity: .64; transition: opacity .15s; }
+.clock-modes button:hover svg, .clock-modes button[aria-pressed="true"] svg { opacity: 1; }
 .mode-marker {
   position: absolute;
   inset: 0;
@@ -205,7 +201,7 @@
 .studio-task input::placeholder { color: #727278; opacity: 1; }
 .studio-task input:hover { background: #6767780a; }
 .studio-task input:focus { outline: none; background: #ffffffbf; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 75%, #455361); }
-.timer-actions { margin-top: min(7.6cqw, 35px); gap: 12px; }
+.timer-actions { margin-top: min(7cqw, 32px); gap: 16px; }
 .studio .studio-button {
   font-weight: 600;
   gap: 10px;
@@ -221,17 +217,16 @@
 .studio .studio-button:active, .timer-actions .ink-icon:active { box-shadow: var(--rim); }
 .timer-actions .ink-icon { width: 52px; height: 52px; }
 .timer-actions .studio-button {
-  height: 52px;
-  min-width: clamp(150px, 39cqw, 185px);
-  font-size: 17px;
-  font-weight: 520;
+  width: 58px;
+  height: 58px;
+  padding: 0;
   color: white;
-  background: #212124;
+  background: #1c1c1c;
   border: 0;
-  box-shadow: 0 4px 10px #1d1d2012, inset 0 1px 1px #fff3;
+  box-shadow: 0 5px 12px #1d1d201a, inset 0 1px 1px #fff3;
 }
-.studio .timer-actions .studio-button:hover { background-color: #343437; }
-.timer-actions .studio-button svg { width: 18px; }
+.studio .timer-actions .studio-button:hover { background-color: #333; }
+.timer-actions .studio-button svg { width: 28px; height: 28px; stroke-width: 2.5; }
 .studio[data-tinted=true] .timer-actions .studio-button { background: var(--accent); color: var(--ink); }
 .studio[data-tinted=true] .timer-actions .studio-button:hover { background: var(--wash); }
 .studio-notice { position: absolute; bottom: 12px; }
@@ -272,32 +267,48 @@
 .studio-dock button[data-on="true"]::after, .studio-head [data-update=true]::after {
   content: "";
   width: 7px; height: 7px;
-  background: #349267;
+  background: #181818;
+  box-shadow: 0 0 0 1.5px white;
   position: absolute;
   top: 10%; right: 9%;
   border-radius: 50%;
 }
-.studio-head [data-update] { position: relative; }
-.studio-dock button::before {
+/* Share one label between hover and keyboard focus. Keep it outside the hit area. */
+.studio button[data-tip]:not(.timer-fold) { position: relative; }
+.studio [data-tip]::before {
   position: absolute;
+  z-index: 1;
   content: attr(data-tip);
-  left: calc(100% + 15px);
-  background: var(--ink);
+  bottom: calc(100% + 9px);
+  left: 50%;
+  translate: -50% 0;
+  background: #202020;
   color: white;
-  padding: 6px 12px;
-  font-size: 14px;
+  padding: 6px 11px;
+  font: 480 13px/1.3 var(--face);
   white-space: nowrap;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: var(--lift);
   opacity: 0;
   pointer-events: none;
   transition: opacity .13s;
 }
-@media (hover: hover) {
-  .studio-dock button:hover::before { opacity: 1; transition-delay: .24s; }
+.studio-dock button[data-tip]::before {
+  left: calc(100% + 14px);
+  bottom: 50%;
+  translate: 0 50%;
 }
-.studio-dock button:focus-visible::before { opacity: 1; }
-.studio-dock button[aria-controls]::before, .studio-dock:has(:hover) button:not(:hover)::before { display: none; }
+.studio-head [data-tip]::before, .timer-actions [data-tip]::before { bottom: auto; top: calc(100% + 9px); }
+.studio-clock:has(.studio-notice) .timer-actions [data-tip]::before { top: auto; bottom: calc(100% + 7px); }
+.studio-head [data-tip]:last-child::before, .timer-fold[data-tip][aria-expanded=true]::before {
+  left: auto; right: 0; translate: 0 0;
+}
+@media (hover: hover) {
+  .studio [data-tip]:hover::before { opacity: 1; transition-delay: .24s; }
+}
+.studio [data-tip]:focus-visible::before { opacity: 1; }
+.studio [data-tip][aria-controls]::before,
+.studio :is(.studio-dock, .clock-modes, .timer-actions, .studio-head):has([data-tip]:hover) [data-tip]:not(:hover)::before { display: none; }
 .tool-backdrop { position: absolute; inset: -120vh -120vw; background: #20293b06; }
 .studio-sheet {
   background: transparent;
@@ -383,6 +394,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+.studio-gallery[data-personal=false] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .studio-gallery > div { position: relative; }
 .studio-gallery button[aria-pressed], .studio-presets button {
   display: grid;
@@ -400,9 +412,13 @@
   box-shadow: 0 2px 6px #4035240a;
 }
 .studio-gallery img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
-.studio-gallery .selected-photo { position: absolute; left: 4px; top: 4px; background: var(--accent); border-radius: 50%; padding: 2px; }
+.studio-gallery .selected-photo { position: absolute; left: 7px; top: 7px; color: white; background: #1b1b1b; border-radius: 50%; padding: 2px; }
 .studio-sheet :is(.studio-gallery, .studio-presets) button:hover { background: white; }
-.studio-sheet :is(.studio-gallery, .studio-presets) button[aria-pressed=true] {
+.studio-sheet .studio-gallery button[aria-pressed=true] {
+  background: white;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.studio-sheet .studio-presets button[aria-pressed=true] {
   background: var(--wash);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 72%, #20384a);
 }
@@ -421,7 +437,7 @@
 .studio-gallery .delete-photo, .remove-photo {
   position: absolute; top: 4px; right: 4px;
   display: flex; align-items: center; justify-content: center;
-  background: #ffffffeb; border-radius: 15px; color: #9e3933;
+  background: #ffffffeb; border-radius: 15px; color: var(--ink);
   box-shadow: var(--lift); min-width: 30px; height: 30px;
 }
 .remove-photo button { font-size: 12px; padding: 5px; display: grid; }
@@ -499,7 +515,7 @@
 .studio-track div { flex: 1; display: grid; min-width: 0; }
 .studio-track strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .studio-track button svg { width: 19px; }
-.studio-track button:nth-child(3) { background: var(--accent); }
+.studio-track button:nth-child(3) { background: #202020; color: white; }
 .studio-video {
   position: fixed; left: 18px; bottom: 22px;
   width: min(350px, calc(100vw - 36px));
@@ -549,18 +565,24 @@
   .studio-head .ink-icon svg { width: 20px; }
   .studio-desk { grid-template-columns: 100%; align-content: center; justify-items: center; gap: 2.2svh; padding: 68px 0 22px; }
   .studio-clock { width: min(100%, 425px); padding: 0; }
-  .studio-picture { width: min(99%, 40svh); }
+  .studio-picture { width: min(99%, 40svh, 82svh - 365px); }
   .studio-art figcaption { gap: 4px; margin-top: -7px; }
   .studio .art-name { font-size: 14px; }
-  .clock-modes button { font-size: 13px; min-width: 5.2em; padding: 8px 10px; }
+  .clock-modes button { width: 56px; height: 40px; }
+  .clock-modes svg { width: 24px; height: 24px; }
   .digits { font-size: min(28cqw, 12svh); margin: 1.6svh 0 .5svh; }
   .studio-done { font-size: 30px; }
   .studio-task { min-height: 38px; width: min(75%, 282px); }
   .studio-task input { font-size: 16px; }
   .timer-actions { margin-top: 3svh; gap: 15px; }
-  .timer-actions .studio-button { min-width: 145px; font-size: 16px; height: 48px; }
+  .timer-actions .studio-button { width: 52px; height: 52px; }
   .timer-actions .ink-icon { width: 47px; height: 47px; }
   .timer-actions .ink-icon svg { width: 21px; }
+  .studio .studio-clock .timer-actions [data-tip]::before {
+    top: 50%; bottom: auto; left: calc(100% + 7px); translate: 0 -50%;
+    padding: 5px 8px; font-size: 12px;
+  }
+  .studio .studio-clock .timer-actions .studio-button::before { left: auto; right: calc(100% + 7px); }
   .studio .studio-notice { bottom: -22px; font-size: 12px; }
   .studio-tray { position: absolute; inset: 66px auto auto 50%; transform: translateX(-50%); }
   .studio-sheet.tool-panel {
@@ -572,7 +594,11 @@
   .tool-panel > div { --available: calc(100svh - 150px - env(safe-area-inset-bottom)); }
   .studio-dock .fold-dock { width: 36px; height: 42px; }
   .studio-dock .fold-dock svg { transform: rotate(90deg); }
-  .studio-dock button::before { left: auto; top: calc(100% + 10px); }
+  .studio-dock button[data-tip]::before {
+    left: 50%; translate: -50% 0; bottom: auto; top: calc(100% + 10px);
+  }
+  .studio-dock .fold-dock[data-tip]::before { left: auto; right: 0; translate: none; }
+  .studio-tray[data-folded=true] .fold-dock[data-tip]::before { right: auto; left: 50%; translate: -50% 0; }
   .studio-dock { padding: 4px 8px; flex-direction: row; border-radius: 28px; }
   .studio-dock button { width: 48px; height: 43px; }
   .studio-dock .tool-icon svg { width: 26px; height: 26px; }
@@ -604,7 +630,7 @@
 @media (max-height: 700px) and (max-width: 760px) {
   .studio { padding-block: 6px max(12px, env(safe-area-inset-bottom)); }
   .studio-desk { padding-block: 68px 14px; }
-  .studio-picture { width: min(96%, max(140px, 80svh - 310px)); }
+  .studio-picture { width: min(96%, max(134px, 80svh - 317px)); }
   .studio-art figcaption { margin-top: -4px; }
   .studio-tray { top: 54px; }
   .studio .studio-notice { position: static; margin-top: 6px; }

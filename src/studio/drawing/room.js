@@ -5,7 +5,7 @@ export const butter = "#fff1c6";
 
 // The view is drawn behind the glazing bars. Nothing on the character layer
 // needs cutting out when the sky changes, even between the raised arms.
-export function arch(p, scene, x, y, w, h) {
+export function arch(p, scene, x, y, w, h, panoramic = false) {
   const { ctx, path, place } = p;
   place(x, y, 0, 1, () => {
     const r = w / 2;
@@ -14,7 +14,7 @@ export function arch(p, scene, x, y, w, h) {
     const glass = arch(19);
     ctx.save();
     ctx.clip(glass);
-    sky(p, scene, 16, 16, w-32, h-32);
+    sky(p, scene, 16, 16, w-32, h-32, panoramic);
     const color = scene.sun.night > .5 ? "#fff2b6" : "#d3eafd";
     for (const side of [1,-1]) {
       place(side === 1 ? 18 : w-18, h-18, 0, w / 520, () => {
@@ -27,7 +27,9 @@ export function arch(p, scene, x, y, w, h) {
         path("M-19 -74Q20 -93 23 -48Q61 -66 68 -14Q93 -17 86 16H-19Z",mint);
       });
     }
-    path(`M${r-8} 0h16V${h*.53}H${w}v16H${r+8}V${h}h-16V${h*.53+16}H0v-16H${r-8}Z`,white);
+    // Leave one clear pane behind the raised arms.
+    if (panoramic) path(`M0 ${h*.69}H${w}v16H${r+8}V${h}h-16V${h*.69+16}H0Z`,white);
+    else path(`M${r-8} 0h16V${h*.53}H${w}v16H${r+8}V${h}h-16V${h*.53+16}H0v-16H${r-8}Z`,white);
     ctx.restore();
     path(glass, null, 5);
   });
@@ -78,7 +80,7 @@ function sleepingCat({path,oval,place}, t) {
 export function livingRoom(p, scene, wide) {
   const { path, place } = p;
   if (wide) {
-    arch(p,scene,315,60,596,735);
+    arch(p,scene,315,60,596,735,true);
     lamp(p,1182,1028,.69);
     place(575,391,0,.55,()=>chair(p));
   } else {

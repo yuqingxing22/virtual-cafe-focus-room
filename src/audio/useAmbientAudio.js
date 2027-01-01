@@ -145,7 +145,7 @@ export const useAmbientAudio = (layers, ambientModes) => {
 
     const setup = audioRef.current;
     setup.enabled = true;
-    setJazzPlaylist(setup, ambientModes.jazz);
+    if (layers.jazz > 0) setJazzPlaylist(setup, ambientModes.jazz);
     applyJazzVolume(setup.jazz, layers);
     syncAmbientTracks(setup, layers, ambientModes);
     if ((layers.jazz ?? 0) > 0) {
@@ -169,7 +169,7 @@ export const useAmbientAudio = (layers, ambientModes) => {
   useEffect(() => {
     const setup = audioRef.current;
     if (!setup) return;
-    setJazzPlaylist(setup, ambientModes.jazz);
+    if (layers.jazz > 0) setJazzPlaylist(setup, ambientModes.jazz);
     applyJazzVolume(setup.jazz, layers);
     syncAmbientTracks(setup, layers, ambientModes);
     if (setup.enabled) {

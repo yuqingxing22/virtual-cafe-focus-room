@@ -18,16 +18,22 @@ import FocusScene from "./scenes/FocusScene.jsx";
 import OrderScene from "./scenes/OrderScene.jsx";
 import SeatScene from "./scenes/SeatScene.jsx";
 import SetupScene from "./scenes/SetupScene.jsx";
+import Studio from "./studio/Studio.jsx";
 
 const DOOR_MS = 800;
+
+function App() {
+  // Always return to an unfinished session, including visits from before Studio.
+  const [restored] = useState(readSavedSession);
+  const classic = restored ? !restored.studioMode : new URLSearchParams(location.search).has("cafe");
+  return classic ? <Cafe restored={restored} /> : <Studio restored={restored} />;
+}
 
 // The visit runs entrance -> order -> seat -> setup -> focus -> complete. App owns which scene
 // is showing and what the visitor chose; the countdown lives in useFocusSession, everything
 // audible in useSoundscape, and each scene's markup in src/scenes/.
-function App() {
+function Cafe({ restored }) {
   const { lang, setLang, copy } = useLanguage();
-  // A focus session saved before a refresh or closed tab; null on a normal visit.
-  const [restored] = useState(readSavedSession);
   const [scene, setScene] = useState(restored ? "focus" : "entrance");
   const [drink, setDrink] = useState(restored?.drink ?? null);
   const [seat, setSeat] = useState(restored?.seat ?? null);

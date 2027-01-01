@@ -1,0 +1,18 @@
+Caveat   /   西文 · 手写
+
+适合英文批注、签语和手写标签。
+
+来源 https://github.com/google/fonts/tree/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/caveat
+仓库提交 ff5f6bca9517e1875f133deba6cc680c1212a936
+收录日期 2026-12-18
+许可文件 OFL.txt（SIL Open Font License 1.1）
+许可原件 https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/caveat/OFL.txt
+许可文件 SHA-256   1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b
+
+以下文件均按原始字节保留，未修改字体。字重、光学尺寸和宽度的数值为字体内置范围。
+
+Caveat[wght].ttf
+Version 2.000
+可变轴    wght 400–700
+原文件 https://raw.githubusercontent.com/google/fonts/ff5f6bca9517e1875f133deba6cc680c1212a936/ofl/caveat/Caveat%5Bwght%5D.ttf
+SHA-256   0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988

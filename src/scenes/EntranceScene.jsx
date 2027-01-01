@@ -22,6 +22,7 @@ function EntranceScene({ copy, visits, onEnter }) {
         {visits.length > 0 && <StampCard visits={visits} copy={copy} />}
         <p className="site-note">
           <span>{copy.siteNote}</span>
+          <a href="/">Focus Studio</a>
           <a href="/privacy.html">{copy.privacyLink}</a>
           <a
             href="https://github.com/yuqingxing22/virtual-cafe-focus-room/issues"

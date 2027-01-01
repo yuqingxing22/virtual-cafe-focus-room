@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { CUE_SOUNDS } from "../audio/tracks.js";
 import { playCue } from "../audio/useAmbientAudio.js";
 import { STATUS_MESSAGES } from "../data/copy.js";
@@ -17,7 +17,8 @@ const BREAK_LENGTH_SECONDS = 5 * 60;
 // `restored` is a saved session (or null). `plan` is what the visitor set up: task, seat and
 // drink ids, minutes. `sound` supplies the mix and time slot to save, and stopAudio.
 export function useFocusSession({ restored, scene, setScene, plan, sound }) {
-  const { task, seat, drink, minutes } = plan;
+  const { task, seat, drink, minutes, studioMode } = plan;
+  const timedRest = studioMode === "short" || studioMode === "long";
   const { layerMix, timeSlot, stopAudio } = sound;
 
   const [remaining, setRemaining] = useState(restored ? restored.remaining : 45 * 60);
@@ -38,6 +39,8 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
   const [breakRemaining, setBreakRemaining] = useState(0);
   const [breakNotice, setBreakNotice] = useState(false);
   const onBreak = breakEndAt !== null;
+  // The Studio task and wallpaper can change without restarting the clock.
+  const onElapsed = useEffectEvent(() => completeSession());
 
   useEffect(() => {
     if (scene !== "focus" || !isRunning) return undefined;
@@ -50,7 +53,7 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
       if (endAtRef.current === null) return;
       const next = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
       setRemaining(next);
-      if (next <= 0) completeSession();
+      if (next <= 0) onElapsed();
     };
 
     // Run once right away so a restored session that already ended completes immediately.
@@ -71,6 +74,7 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
     // Running with no end time only happens for one render while the session completes.
     if (isRunning && endAtRef.current === null) return;
     writeSavedSession({
+      studioMode,
       task,
       seat,
       drink,
@@ -82,7 +86,7 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
     });
     // `remaining` is read only when pausing, and pausing already changes isRunning.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, isRunning, task, seat, drink, minutes, layerMix, timeSlot]);
+  }, [scene, isRunning, task, seat, drink, minutes, layerMix, timeSlot, studioMode]);
 
   useEffect(() => {
     if (scene !== "focus" || !isRunning) return undefined;
@@ -117,13 +121,13 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
 
   // Offer a break once, after 25 focused minutes, unless the session is nearly over.
   useEffect(() => {
-    if (scene !== "focus" || !isRunning || onBreak || breakOffered || intervention) return;
+    if (studioMode || scene !== "focus" || !isRunning || onBreak || breakOffered || intervention) return;
     const elapsed = minutes * 60 - remaining;
     if (elapsed >= BREAK_AFTER_SECONDS && remaining >= BREAK_MIN_LEFT_SECONDS) {
       setBreakOffered(true);
       setIntervention("breakReady");
     }
-  }, [scene, isRunning, onBreak, breakOffered, intervention, minutes, remaining]);
+  }, [scene, isRunning, onBreak, breakOffered, intervention, minutes, remaining, studioMode]);
 
   const start = () => {
     const seconds = minutes * 60;
@@ -161,7 +165,7 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
 
   const recordVisit = (completed, elapsedSeconds) => {
     const visitMinutes = Math.floor(elapsedSeconds / 60);
-    if (visitMinutes < 1) {
+    if (timedRest || visitMinutes < 1) {
       setLastVisit(null);
       return;
     }
@@ -248,7 +252,7 @@ export function useFocusSession({ restored, scene, setScene, plan, sound }) {
   useEffect(() => {
     if (scene !== "focus") return undefined;
     const onKeyDown = (event) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || document.querySelector("dialog[open]")) return;
       const target = event.target;
       if (
         target instanceof HTMLElement &&

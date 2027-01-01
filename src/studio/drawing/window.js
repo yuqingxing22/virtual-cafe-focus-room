@@ -121,7 +121,9 @@ export function panorama(p,scene) {
   ctx.save();
   ctx.clip(frame);
   sky(p,scene,169,66,890,846);
-  place(547,576,0,2.33,() => houses(p,scene.sun));
+  place(627,599,0,2.03,() => houses(p,scene.sun));
+  // Clear sky behind the silhouette, and a low hedge behind its paws.
+  path("M148 828Q164 783 188 811Q212 766 244 818Q266 798 290 836Q323 823 335 855Q343 825 383 857L398 917H148Z",mint);
   path("M1063 563Q912 518 829 611Q1003 535 1066 598M961 545Q962 492 889 432M891 562Q857 546 790 534",null,5);
   for (const [i,x,y,r] of [[1,884,432,1.2],[2,955,490,1.2],[3,997,565,1.1],[4,866,560,1.1],[5,779,533,1],[6,816,615,1.2],[7,1020,468,1.15]]) {
     place(x,y,i+Math.cos(scene.time*1.2+i)*.09,r,()=>leaves(p));

@@ -9,7 +9,8 @@ import { useLanguage } from "../hooks/useLanguage.js";
 import { formatTime } from "../lib/format.js";
 import { usePrefersReducedMotion } from "../lib/reducedMotion.js";
 import { readStored, writeStored } from "../lib/storage.js";
-import { fade, motion } from "../motion/index.js";
+import { fade, motion, pressable, SPRING } from "../motion/index.js";
+import { StudioDock, tools } from "./StudioDock.jsx";
 import { Doodle } from "./StudioIcons.jsx";
 import { StudioMusic, useStudioMusic, VideoPlayer } from "./StudioMusic.jsx";
 import { Sheet, Duration, Journal, Preferences, StudioMixer, Wallpapers } from "./StudioPanels.jsx";
@@ -17,10 +18,10 @@ import { ROOMS, useStudioSound } from "./useStudioSound.js";
 
 const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
-const tools = ["wallpapers", "sound", "music", "journal"];
 
 function IconButton({ label, children, ...props }) {
-  return <button className="ink-icon" type="button" aria-label={label} title={label} {...props}>{children}</button>;
+  return <motion.button className="ink-icon" type="button" aria-label={label} title={label}
+    whileTap={{ scale: .91 }} transition={SPRING.press} {...props}>{children}</motion.button>;
 }
 
 function Artwork({ t, sound, playing, animated, gallery }) {
@@ -60,6 +61,7 @@ export default function Studio({ restored }) {
   const { copy, lang, setLang } = useLanguage();
   const t = STUDIO_COPY[lang];
   const [panel, show] = useState("");
+  const tool = tools.includes(panel) ? panel : "";
   const close = () => show("");
   const [full, setFull] = useState(Boolean(document.fullscreenElement));
   const [animated, setAnimated] = useState(() => readStored("cafe-focus-motion", "on", () => true) !== "off");
@@ -121,7 +123,7 @@ export default function Studio({ restored }) {
 
   return (
     <main className="studio" style={{ "--accent": sound.room.color }}>
-      <header className="studio-head">
+      <header className="studio-head" inert={!!tool}>
         <h1><Doodle name="cup" />Focus Studio</h1>
         <div>
           <IconButton label={sound.enabled ? t.quiet : t.audio} aria-pressed={sound.enabled} onClick={sound.toggle}>
@@ -135,12 +137,15 @@ export default function Studio({ restored }) {
         </div>
       </header>
 
-      <div className="studio-desk">
+      <div className="studio-desk" inert={!!tool}>
         <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} gallery={() => show("wallpapers")} />
         <section className="studio-clock" aria-label={copy.durationAria}>
           <div className="clock-modes">
             {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
-              onClick={() => { if (mode !== key) changeMode(key); }}>{t[key]}</button>)}
+              onClick={() => { if (mode !== key) changeMode(key); }}>
+              {mode === key && <motion.span className="mode-marker" layoutId="mode-marker" transition={SPRING.press} />}
+              {t[key]}
+            </button>)}
           </div>
           {done ? <div className="studio-done" role="status">
             {mode === "focus" ? session.sessionResult === "completed" ? t.completed : copy.sessionEnded : t.restDone}
@@ -158,9 +163,9 @@ export default function Studio({ restored }) {
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />
             </label> : <p className="rest-hint">{t.takeBreak}</p>}
           <div className="timer-actions">
-            <button className="studio-button" onClick={start}>
+            <motion.button className="studio-button" onClick={start} {...pressable}>
               {running ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}{startLabel}
-            </button>
+            </motion.button>
             <IconButton label={busy ? copy.end : done ? t.back : t.adjust} onClick={() => {
               if (busy) changeMode(mode);
               else if (done) reset("focus");
@@ -173,20 +178,16 @@ export default function Studio({ restored }) {
         </section>
       </div>
 
-      <nav className="studio-dock" aria-label={copy.roomControls}>
-        {tools.map((key) =>
-          <button key={key} onClick={() => show(key)} aria-haspopup="dialog" aria-expanded={panel === key}
-            data-on={key === "sound" ? sound.enabled : key === "music" && music.playing}>
-            <Doodle name={key} />{t[key]}
-          </button>)}
-      </nav>
-
-      <VideoPlayer music={music} t={t} copy={copy} />
-      {panel && <Sheet title={title} close={close} t={t}>
+      <StudioDock active={tool} show={show} label={copy.roomControls} t={t} reduced={reduced}
+        soundOn={sound.enabled} musicOn={music.playing}>
         {panel === "wallpapers" && <Wallpapers {...context} sound={sound} />}
         {panel === "sound" && <StudioMixer {...context} sound={sound} />}
         {panel === "music" && <StudioMusic {...context} music={music} />}
         {panel === "journal" && <Journal {...context} visits={session.visits} />}
+      </StudioDock>
+
+      <VideoPlayer music={music} t={t} copy={copy} inert={!!tool} />
+      {panel && !tool && <Sheet title={title} close={close} t={t}>
         {panel === "settings" && <Preferences {...context} {...{ setLang, animated, setAnimated, reduced, busy }} />}
         {panel === "adjust" && <Duration {...context} minutes={minutes} save={(next) => {
           setLengths({ ...lengths, [mode]: next });

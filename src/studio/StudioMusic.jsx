@@ -137,9 +137,9 @@ export function StudioMusic({ music, copy, t, lang, close }) {
   </>;
 }
 
-export function VideoPlayer({ music, t, copy }) {
+export function VideoPlayer({ music, t, copy, inert }) {
   if (!music.video) return null;
-  return <aside className="studio-video">
+  return <aside className="studio-video" inert={inert}>
     <div className="studio-row">
       <a href={"https://www.youtube.com/watch?v=" + music.video} rel="noreferrer" target="_blank" onClick={music.stop}>
         {t.playYouTube} <ExternalLink size={14} />

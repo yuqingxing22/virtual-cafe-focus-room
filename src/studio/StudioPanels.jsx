@@ -4,7 +4,7 @@ import SoundSlider from "../components/SoundSlider.jsx";
 import StampCard from "../components/StampCard.jsx";
 import TimeSlotButtons from "../components/TimeSlotButtons.jsx";
 import { formatMinutes } from "../lib/format.js";
-import { motion, rise } from "../motion/index.js";
+import { motion, pressable, rise } from "../motion/index.js";
 import { ROOMS } from "./useStudioSound.js";
 
 export function Sheet({ children, close, title, t }) {
@@ -32,12 +32,12 @@ export function Sheet({ children, close, title, t }) {
 export function Wallpapers({ sound, t, close }) {
   return <>
     <div className="studio-gallery">
-      {ROOMS.map((room, i) => <button key={room.id} aria-pressed={room === sound.room}
+      {ROOMS.map((room, i) => <motion.button {...pressable} key={room.id} aria-pressed={room === sound.room}
         onClick={() => { sound.choose(room); close(); }}>
         <img src={room.src} alt="" />
         {room === sound.room && <Check size={20} />}
         {t.rooms[i]}
-      </button>)}
+      </motion.button>)}
     </div>
     <small>{t.perRoom}</small>
   </>;

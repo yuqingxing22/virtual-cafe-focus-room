@@ -1,17 +1,17 @@
 {
-  "name": "Virtual Café Focus Room",
-  "short_name": "Café Focus",
-  "description": "Enter a quiet café, order something simple, choose a seat, and settle into one focused session.",
+  "name": "Focus Studio",
+  "short_name": "Focus Studio",
+  "description": "A study desktop with illustrated wallpapers, personal photos, ASMR and a focus timer.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#211812",
-  "theme_color": "#211812",
+  "background_color": "#fcfaf5",
+  "theme_color": "#fcfaf5",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/studio-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/studio-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/studio.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

@@ -1,0 +1,24 @@
+小赖字体
+Version 3.126;September 10, 2025
+Copyright 2020-2024 LXGW (https://github.com/lxgw/kose-font)
+Copyright 2014 Nozomi Seto (https://ja.osdn.net/projects/setofont/)
+原始 OFL 1.1 许可随字体核对。
+Matched to the original OFL 1.1 license.
+
+SIL Open Font License 1.1
+原版字体与所附声明请一并保留。请勿单独售卖字体。
+Keep the original font and accompanying notices together. Do not sell the font on its own.
+https://github.com/lxgw/kose-font
+https://github.com/lxgw/kose-font/releases/tag/v3.126
+
+Xiaolai-Regular.ttf
+SHA-256  e2f68daf0e72777a8cf58bc83de1b98634b251e537ddbfca24b0ae50d1802da2
+
+OFL.txt
+https://github.com/lxgw/kose-font/blob/58beef8eceeab3ed51d5da173e016842dd5681fd/OFL.txt
+
+SHA-256  0df7e09be4c2c850a48bd8beb9cd64b343aad49cd5d3f6cfb2ad2e3d28a56ca4
+
+TypeRoom #14 · Xiaolai
+Studio Notebook is a renamed subset of Xiaolai for the Studio Chinese UI, distributed under the original SIL OFL 1.1. Other text uses the system font.
+Studio file Notebook.ttf 54caedf3a584dc2d4d3ff8337c9fb4787d79fb432cb111b22e319e4f5459bc00

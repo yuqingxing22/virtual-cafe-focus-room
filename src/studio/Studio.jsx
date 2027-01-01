@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ChevronLeft, ChevronRight, CloudRain, Maximize, Minimize, Moon, Pause, PencilLine, Play,
-  RotateCcw, Settings, SlidersHorizontal, Square, Sun, Volume2, VolumeX,
-} from "lucide-react";
+  RotateCcw, Settings, SlidersHorizontal, Square, Sun, Volume2, VolumeX, Flower, X, Plus,
+} from "./PenIcons.jsx";
 import { STUDIO_COPY } from "../data/copy.js";
 import { useFocusSession } from "../hooks/useFocusSession.js";
 import { useLanguage } from "../hooks/useLanguage.js";
@@ -11,10 +11,10 @@ import { usePrefersReducedMotion } from "../lib/reducedMotion.js";
 import { readStored, writeStored } from "../lib/storage.js";
 import { fade, motion, pressable, SPRING } from "../motion/index.js";
 import { StudioDock, tools } from "./StudioDock.jsx";
-import { Doodle } from "./StudioIcons.jsx";
 import { StudioMusic, useStudioMusic, VideoPlayer } from "./StudioMusic.jsx";
-import { Sheet, Duration, Journal, Preferences, StudioMixer, Wallpapers } from "./StudioPanels.jsx";
-import { ROOMS, useStudioSound } from "./useStudioSound.js";
+import { Sheet, Duration, Journal, Preferences, StudioMixer, Wallpapers, inks } from "./StudioPanels.jsx";
+import { useStudioSound } from "./useStudioSound.js";
+import { useStudioUpdate } from "./wallpapers.js";
 
 const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
@@ -24,12 +24,19 @@ function IconButton({ label, children, ...props }) {
     whileTap={{ scale: .91 }} transition={SPRING.press} {...props}>{children}</motion.button>;
 }
 
+// Faculty's numerals have different widths. Keep the countdown from shifting.
+function TimerFace({ value }) {
+  return <span className="timer-face" aria-hidden="true">
+    {[...value].map((digit, i) => <span key={i} className={digit === ":" ? "separator" : ""}>{digit}</span>)}
+  </span>;
+}
+
 function Artwork({ t, sound, playing, animated, gallery }) {
-  const { room, index, choose } = sound;
-  const shift = (delta) => choose(ROOMS[(index + delta + ROOMS.length) % ROOMS.length]);
+  const { room, rooms, index, choose } = sound;
+  const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
   const Icon = { morning: Sun, day: CloudRain, night: Moon }[room.slot];
   return <figure className="studio-art">
-    <div className="studio-picture">
+    {!room.personal && <div className="studio-picture">
       <motion.div className={Number(room.id) < 4 ? "wide-art" : ""} key={room.id}
         variants={fade} initial="hidden" animate="shown">
         <img src={room.src} alt={t.rooms[index]} draggable="false" fetchPriority="high" />
@@ -37,11 +44,11 @@ function Artwork({ t, sound, playing, animated, gallery }) {
           <InkEffects id={room.id} rain={sound.layerMix.rain} playing={playing} />
         </Suspense>}
       </motion.div>
-    </div>
+    </div>}
     <figcaption>
       <IconButton label={t.prev} onClick={() => shift(-1)}><ChevronLeft /></IconButton>
       <button className="art-name" onClick={gallery} aria-live="polite">
-        <Icon aria-hidden="true" size={21} />{t.rooms[index]}
+        <Icon aria-hidden="true" size={21} /><span>{room.name || t.rooms[index]}</span>
       </button>
       <IconButton label={t.next} onClick={() => shift(1)}><ChevronRight /></IconButton>
     </figcaption>
@@ -61,6 +68,9 @@ export default function Studio({ restored }) {
   const { copy, lang, setLang } = useLanguage();
   const t = STUDIO_COPY[lang];
   const [panel, show] = useState("");
+  const [ink, setInk] = useState(() => Number(readStored("cafe-focus-ink", "0", (v) => !!inks[v])));
+  const [small, setSmall] = useState(false);
+  const update = useStudioUpdate();
   const tool = tools.includes(panel) ? panel : "";
   const close = () => show("");
   const [full, setFull] = useState(Boolean(document.fullscreenElement));
@@ -122,9 +132,11 @@ export default function Studio({ restored }) {
   const title = panel === "confirm" ? (nextMode === mode ? t.resetAsk : t.changeAsk) : t[panel];
 
   return (
-    <main className="studio" style={{ "--accent": sound.room.color }}>
+    <main className="studio" data-photo={!!sound.room.personal} style={{ "--accent": inks[ink] || sound.room.color }}>
+      {sound.room.personal && <motion.img key={sound.room.id} alt="" className="user-wallpaper"
+        variants={fade} initial="hidden" animate="shown" src={sound.room.src} />}
       <header className="studio-head" inert={!!tool}>
-        <h1><Doodle name="cup" />Focus Studio</h1>
+        <h1><img alt="" src="/icons/studio.svg" />Focus Studio</h1>
         <div>
           <IconButton label={sound.enabled ? t.quiet : t.audio} aria-pressed={sound.enabled} onClick={sound.toggle}>
             {sound.enabled ? <Volume2 /> : <VolumeX />}
@@ -133,13 +145,19 @@ export default function Studio({ restored }) {
             onClick={() => (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}>
             {full ? <Minimize /> : <Maximize />}
           </IconButton>}
-          <IconButton label={t.settings} onClick={() => show("settings")}><Settings /></IconButton>
+          <IconButton label={t.settings} data-update={update} onClick={() => show("settings")}><Settings /></IconButton>
         </div>
       </header>
 
       <div className="studio-desk" inert={!!tool}>
         <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} gallery={() => show("wallpapers")} />
-        <section className="studio-clock" aria-label={copy.durationAria}>
+        <section className="studio-clock" aria-label={copy.durationAria} data-small={small}>
+          <button className="timer-fold" aria-label={small ? t.openTimer : t.foldTimer}
+            aria-expanded={!small} onClick={() => setSmall(!small)}>
+            {small ? <><Plus size={18} />{time}</> : <X size={18} />}
+          </button>
+          <div className="tape" aria-hidden="true" />
+          <div className="clock-flower" aria-hidden="true"><Flower size={50} /></div>
           <div className="clock-modes">
             {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
               onClick={() => { if (mode !== key) changeMode(key); }}>
@@ -151,8 +169,8 @@ export default function Studio({ restored }) {
             {mode === "focus" ? session.sessionResult === "completed" ? t.completed : copy.sessionEnded : t.restDone}
             {session.lastVisit?.stamp && <small>{copy.stampEarned}</small>}
           </div> : <div className="digits" data-long={time.length > 5}>
-            {busy ? <span role="timer" aria-label={copy.remainingAria(time)}>{time}</span>
-              : <button title={t.adjust} aria-label={t.adjust + " " + time} onClick={() => show("adjust")}>{time}</button>}
+            {busy ? <span role="timer" aria-label={copy.remainingAria(time)}><TimerFace value={time} /></span>
+              : <button title={t.adjust} aria-label={t.adjust + " " + time} onClick={() => show("adjust")}><TimerFace value={time} /></button>}
             <svg aria-hidden="true" viewBox="0 0 42 42"><path d="M5 20 10 4M17 25 32 11M24 37 39 33" /></svg>
           </div>}
           {mode === "focus" ?
@@ -188,8 +206,10 @@ export default function Studio({ restored }) {
 
       <VideoPlayer music={music} t={t} copy={copy} inert={!!tool} />
       {panel && !tool && <Sheet title={title} close={close} t={t}>
-        {panel === "settings" && <Preferences {...context} {...{ setLang, animated, setAnimated, reduced, busy }} />}
-        {panel === "adjust" && <Duration {...context} minutes={minutes} save={(next) => {
+        {panel === "settings" && <Preferences {...context} {...{ setLang, animated, setAnimated, reduced, busy, update }} />}
+        {panel === "adjust" && <Duration {...context} ink={ink} roomColor={sound.room.color} minutes={minutes} save={(next, color) => {
+          setInk(color);
+          writeStored("cafe-focus-ink", String(color));
           setLengths({ ...lengths, [mode]: next });
           writeStored("cafe-focus-studio-" + mode, String(next));
           close();

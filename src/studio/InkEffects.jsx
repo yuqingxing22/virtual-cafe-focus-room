@@ -10,11 +10,11 @@ function localLight() {
 }
 
 // One vector surface for the moving ink. Pixi owns the clock, scene and resolution.
-function Animation({ away, onReady, ...props }) {
+function Animation({ away, seated, onReady, ...props }) {
   const { app } = useApplication();
   const surface = useRef(null);
   const clock = useRef(null);
-  if (!clock.current) clock.current = createClock(away);
+  if (!clock.current) clock.current = createClock(away, seated);
   useTick((ticker) => {
     if (!surface.current) return;
     const { sprite } = surface.current;

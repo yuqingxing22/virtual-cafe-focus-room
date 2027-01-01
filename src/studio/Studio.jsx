@@ -16,6 +16,7 @@ import { StudioMusic, useStudioMusic, VideoPlayer } from "./StudioMusic.jsx";
 import { Sheet, Duration, Journal, Preferences, StudioMixer, Wallpapers, inks } from "./StudioPanels.jsx";
 import { useStudioSound } from "./useStudioSound.js";
 import { useStudioUpdate } from "./wallpapers.js";
+import { coffeeCut } from "./drawing/breaks.js";
 import InkStill from "./InkStill.jsx";
 const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
@@ -72,14 +73,14 @@ function TimerFace({ value }) {
 function AnimatedScene(props) {
   const [ready, setReady] = useState(false);
   return <>
-    {!ready && <InkStill id={props.id} away={props.away} />}
+    {!ready && <InkStill id={props.id} away={props.away} seated={props.seated} />}
     <Suspense fallback={null}>
       <InkEffects {...props} onReady={setReady} />
     </Suspense>
   </>;
 }
 
-function Artwork({ t, sound, playing, animated, away }) {
+function Artwork({ t, sound, playing, animated, away, seated }) {
   const { room, rooms, index, choose } = sound;
   const picture = useRef(null);
   const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
@@ -90,8 +91,8 @@ function Artwork({ t, sound, playing, animated, away }) {
       <motion.div key={room.id} variants={fade} initial="hidden" animate="shown">
         {!room.personal && <img ref={picture} src={room.src} alt="" draggable="false" fetchPriority="high" />}
         {animated
-          ? <AnimatedScene id={id} picture={picture} rain={sound.layerMix.rain} playing={playing} away={away} />
-          : <InkStill id={id} away={away} />}
+          ? <AnimatedScene id={id} picture={picture} rain={sound.layerMix.rain} playing={playing} away={away} seated={seated} />
+          : <InkStill id={id} away={away} seated={away === "short"} />}
       </motion.div>
     </div>}
     <figcaption>
@@ -211,7 +212,8 @@ export default function Studio({ restored }) {
       </header>
 
       <div className="studio-desk" inert={!!tool}>
-        <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} away={away} />
+        <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} away={away}
+          seated={away === "short" && (done || minutes*60 - session.remaining >= coffeeCut)} />
         <section className="studio-clock" aria-label={copy.durationAria} data-small={small}>
           {awaitingReturn ? <div className="return-scene">
             <h2 role="alert">{t.restDone}</h2>

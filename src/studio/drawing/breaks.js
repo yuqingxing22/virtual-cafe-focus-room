@@ -1,188 +1,171 @@
-import { ink, white, mint, blue, peach, cream, ease } from "./pen.js";
+import { ease, ink, peach, white } from "./pen.js";
 import { reader, steam } from "./reader.js";
-import { cat } from "./companion.js";
-import { panorama } from "./window.js";
+import { arch, butter, chair, livingRoom, plant } from "./room.js";
 
-function plant(p,x,y,size,t) {
-  const {path,place}=p;
-  place(x,y,0,size,()=>{
-    path("M-10 -75Q-22 -191 -64 -239M17 -75Q34 -187 81 -180M8 -75Q-26 -278 46 -314M33 -63Q64 -141 104 -147M-27 -76Q-47 -166 -104 -172",null,5);
-    [[-67,-229,-.5],[-90,-155,-1.1],[16,-198,.5],[87,-194,.81],[45,-299,.46],[100,-121,1.11]].forEach(([a,b,r],i)=>{
-      place(a,b,r+.07*Math.sin(t+i),1,()=>{
-        path("M0 22C-61 24 -58 -44 -20 -62Q-5 -70 0 -82C56 -55 60 21 0 22Z",mint);
-        path("M0 28L0 -36M0 -5L19 -24M-15 -33L-1 -19",null,3.5);
-      });
-    });
-    path("M-83 -96H77L59 -3Q0 6 -64 0ZM-91 -109H85V-88H-91Z",white);
-    path("M-72 -77l6 47",null,3.2);
+export const coffeeCut = 10;
+
+function counter(p, scene) {
+  const {path, oval, place} = p;
+  arch(p,scene,94,70,411,547);
+  path("M544 326Q541 316 557 316H765Q783 315 779 342H547Z",white,5);
+  path("M584 316V175Q590 158 625 163V316Z",peach);
+  path("M625 163Q660 156 658 174V316H625Z",white);
+  path("M658 192L697 181Q706 183 740 306L702 316Z",butter);
+  path("M71 1042L70 1172M110 1042V1171M608 1041V1172M72 1005H1084V1041H67Q39 1041 48 1018Q51 1005 72 1005Z",white,5);
+  oval(381,1105,16,16,butter);
+  plant(p,204,1002,1);
+  place(322,1002,0,.92,()=>{
+    path("M-42 -148Q-53 -115 -47 -11Q-37 8 44 -5Q51 -104 41 -148Z",white,5);
+    path("M-45 -143L-46 -166Q-16 -177 46 -166V-144Q4 -131 -45 -143Z",butter);
+    for (const [x,y] of [[-25,-24],[-4,-25],[21,-25],[0,-48],[-24,-46],[22,-47],[-9,-68],[11,-71]]) {
+      oval(x,y,11,12,"#9a6949",3.8);
+    }
   });
 }
 
-function counter(p,t) {
-  const {path,oval,place,wash}=p;
-  path("M135 381Q310 377 595 380V400L132 403ZM180 402V462L228 404M508 401l51 58V401",white);
-  for(let i=0;i<3;i++) {
-    place(207+i*131,379,i===2?.04:0,.94,()=>{
-      path("M-46 -111Q0 -122 47 -112L49 -7Q47 1 40 0H-39Q-51 0 -46 -111Z",i===1?blue:white);
-      path("M-50 -131H51L53 -110H-51Z",i===1?white:cream);
-      oval(0,-58,23,18,white);
-      path("M-9 -54q0-15 13-12q12 4 3 14q-10 11-16-2Zm3 4 12-15",null,3);
-    });
+function cup({path,oval,wash}, open) {
+  path("M-38 13C-83 -9 -78 61 -35 54L-34 43C-65 50 -68 9 -38 24Z",peach);
+  path("M-43 0L-37 73Q-32 90 28 81Q40 81 43 0Z",wash(0,85,"#ffbfb0",peach),5);
+  oval(0,0,43,9,white);
+  if (open) oval(0,2,37,5,"#593731",0);
+}
+
+// Kettle pose and the free surface are in the same coordinates. Once the
+// wrist levels off, the last water falls away instead of travelling back up.
+export function pourPose(time) {
+  const tilt = ease((time-1.1)/2.2) - ease((time-5.55)/2.2);
+  const angle = .113 - .156*tilt;
+  const x = 756 + 9*Math.sin((time-2)*1.5)*tilt;
+  const y = 606 - 13*tilt;
+  const at = (u,v) => [x+u*Math.cos(angle)-v*Math.sin(angle), y+u*Math.sin(angle)+v*Math.cos(angle)];
+  return {
+    x,y,angle, tip: at(-270,88), cuff: at(64,34),
+    start: ease((time-6.48)/.18), end: ease((time-2.28)/.19),
+  };
+}
+
+function pour(p, time) {
+  const { path, place, oval } = p;
+  const { x,y,angle,tip:[tx,ty],cuff:[cx,cy],start,end } = pourPose(time);
+  path("M425 869Q478 860 533 869V885Q483 898 425 885Z",white,5);
+  oval(479,770,82,12,white);
+  if (end > start) {
+    const a = ty + start*(774-ty), b = ty + end*(774-ty);
+    path(`M${tx} ${a}Q${tx-4} ${(a+b)/2} ${tx+1} ${b}`,null,4.2);
+    if (end === 1) oval(tx,774,7+2*Math.sin(8*time),2,null,2.5,"#ab6949");
   }
-  place(0,-32,0,1,()=>{
-    path("M903 77V198M878 237V203H928V235");
-    path("M772 327C798 174 1008 175 1038 324Q922 368 772 327Z",wash(216,334,"#fff0ba",cream));
-    path("M772 327Q902 299 1038 324M869 315C869 382 944 382 943 314",white);
-  });
-  path("M83 831Q572 816 1171 828L1172 866Q689 861 84 869ZM160 870L163 1114M1120 868V1113",white,5);
-  path("M200 911H557M200 1011H560M325 959H401",null,4);
-  plant(p,209,814,.86,t);
-}
-
-function mug(p,t,x,y,amount){
-  const {path,oval,place,wash}=p;
-  place(x,y,0,1,()=>{
-    oval(0,-8,113,23,white);
-    path("M-64 -99C-144 -136 -133 -7 -56 -38L-62 -55C-109 -37 -119 -102 -65 -83Z",peach);
-    path("M-78 -119Q-72 -19 -51 -13Q-13 4 48 -12Q68 -16 75 -119Z",wash(-130,0,"#ffcebe",peach));
-    oval(-1,-119,76,18,white);
-    oval(-1,-114,47+amount*19,7+amount*4,"#614035",0);
-    path("M49 -84l-5 31",null,6,white);
-    steam(p,-34,-129,t);
+  path("M398 770L444 872Q479 882 514 872L560 770Q485 793 398 770Z",white,4.7);
+  path("M443 802l18 43M480 806v40M514 802l-14 42",null,3.6);
+  // Far sleeve goes behind the body. The wrist is a shared point on the grip.
+  path(`M${cx-17} ${cy+30}L${cx+16} ${cy-43}Q900 593 993 770L929 829Q842 777 ${cx-17} ${cy+30}Z`,white,5);
+  place(x,y,angle,1,()=>{
+    const metal="#585657";
+    path("M-100 1Q-48 -73 13 -7Q75 64 -37 80L-40 61Q47 51 -6 0Q-47 -33 -83 17Z",ink);
+    path("M-113 119C-196 155 -204 18 -270 88Q-273 94 -268 78C-204 -7 -181 136 -127 103Z",metal,5);
+    path("M-157 33Q-135 0 -70 -12L7 89Q20 107 -40 136Q-100 166 -112 141Z",metal,5);
+    path("M-158 33C-170 14 -82 -32 -70 -12C-54 4 -145 56 -158 33Z",metal,5);
+    oval(-127,-20,15,15,metal,5);
+    path("M73 -1Q28 -55 -12 -57C-35 -58 -64 -43 -43 -36L-18 -36Q-64 -29 -38 -13Q-49 0 -27 6Q-31 22 -11 22Q-12 45 22 38L47 51Z",white,5);
+    path("M-18 -36L14 0M-38 -13Q-15 -9 -6 -22M-27 6Q-3 5 3 -12M-11 22Q5 23 14 -1",null,4);
+    path("M91 3L69 -9Q48 4 36 59L65 72",white,5);
   });
 }
 
-// Rotate a rigid glass pot about its handle. Project the lip into world
-// coordinates so the stream never separates from the spout.
-function pour(p,t) {
-  const {path,place,oval,ctx}=p;
-  const loop=t%15;
-  const tilt=ease((loop-.35)/1.75)-ease((loop-6.9)/2.3);
-  const y=547-44*tilt+4*Math.sin(t*1.4);
-  const angle=-.67*tilt;
-  const lipX=648-226*Math.cos(angle)+76*Math.sin(angle);
-  const lipY=y-226*Math.sin(angle)-76*Math.cos(angle);
-  const on = ease((tilt-.72)/.27);
-  if(on>0){
-    path(`M${lipX} ${lipY} Q${lipX-8} ${lipY+14} ${lipX-7} ${lipY+on*(724-lipY)}`,null,8,"#724833");
-    if(on>.9)oval(lipX-7,715,12+4*Math.sin(5*t),3,null,2.5,"#c78f65");
-  }
-  place(648,y,angle,1,()=>{
-    path("M-34 -34Q32 -66 34 -5L27 33Q18 66 -34 50L-30 33Q8 46 12 21Q28 -36 -32 -11Z",ink);
-    path("M-182 -70L-226 -76L-192 -31C-217 5 -227 60 -178 86Q-102 113 -41 82Q11 59 -40 -48L-42 -72Z",white);
-    ctx.save();
-    ctx.clip(new Path2D("M-179 -64L-221 -72L-186 -31C-212 5 -221 57 -175 81Q-102 107 -42 77Q7 59 -46 -46L-47 -64Z"));
-    ctx.rotate(-angle);
-    const surface=-13-59*tilt+17*(ease((loop-3)/5)-ease((loop-10)/4));
-    ctx.fillStyle="#765244";
-    ctx.fillRect(-300,surface,400,320);
-    ctx.restore();
-    path("M-189 -72Q-119 -108 -35 -75L-35 -59L-189 -60Z",ink);
-    oval(-114,-97,15,8,ink);
-    path("M-177 5q-15 35 6 47",null,5,white);
-    path("M22 -19Q50 -46 66 -17L87 19L61 52C18 33 0 24 6 -3Q7 -17 25 -10L37 -6M10 6l16 7M16 21l11 5",white);
-  });
-  const handX = 648 + 62*Math.cos(angle) - 14*Math.sin(angle);
-  const handY = y + 62*Math.sin(angle) + 14*Math.cos(angle);
-  path(`M898 652Q876 ${handY+112} ${handX+22} ${handY-20}q-31 4 -56 57C780 ${handY+159} 846 807 950 724`,white,5);
-  path(`M${handX+26} ${handY-1}l-35 36M843 711l37 2`);
+function brew(p, scene) {
+  const {path,place} = p;
+  counter(p, scene);
+  place(479,890,0,1.34,()=>cup(p,false));
+  pour(p,scene.time);
+  path("M769 1068L753 1175H1142L1117 1060Z",ink);
+  path("M807 805Q785 654 922 568Q1076 517 1144 698Q1213 829 1167 1070Q1071 1170 753 1091Z",white,5);
+  path("M698 948Q631 920 571 985Q562 1004 601 999Q653 995 700 1001Z",white,5);
+  path("M580 985Q600 966 633 970M586 998Q595 982 623 982",null,4);
+  path("M948 663Q838 649 804 872L701 920Q674 956 695 1015C901 1101 1010 1044 1003 800",white,5);
+  path("M803 871l24-16M708 925q-16 47 1 92M947 682q21 20 25 54M1111 1004l11 -27",null,4);
+  reader(p,950,409,1.52);
 }
 
-function coffee(p,scene) {
-  const {path,place}=p;
-  const t=scene.time;
-  counter(p,t);
-  mug(p,t,440,828,ease((t%15-3)/4)-ease((t%15-10)/4));
-  const lean=.025*Math.sin(1.3*t);
-  place(926,948,lean,1,()=>{
-    place(-926,-948,0,1,()=>{
-      path("M782 939L764 1120Q903 1152 1084 1112L1061 943Z",ink);
-      path("M785 642Q819 581 918 569Q993 555 1036 622Q1079 721 1091 949Q1081 1014 895 1009Q809 1008 748 966Q756 837 767 731Z",white,5);
-      path("M833 848Q828 920 853 967M1007 655l18 43M986 999l39-19",null,4);
-      // Face the counter with the near ear on the right.
-      reader(p,t,882,596,-.14,1.21,-1);
-    });
-  });
-  pour(p,t);
-  // Forearm nearest the viewer rests along the counter.
-  path("M655 789Q579 777 564 804L559 822H666L684 804Z",white);
-  path("M581 820l7-13m11 13 5-11",null,3.5);
-  path("M952 688C928 800 941 889 808 870L633 837Q623 812 644 780L813 771Q807 657 846 633",white,5);
-  path("M818 770l26-19M661 783l-8 49M864 642l-19 23",null,4);
+export function sipPose(t) {
+  const phase = t%12;
+  const lift = ease((phase-1.8)/2.2)-ease((phase-5.6)/2.55);
+  const tilt = ease((phase-4)/.8)-ease((phase-5)/.6);
+  // Rotate about the right edge of the mug, exactly where the lip meets it.
+  const lipX = 685 + 64*lift - 12*lift*(1-lift);
+  const lipY = 682 - 109*lift;
+  const a = .28*tilt;
+  const x = lipX - 43*Math.cos(a), y = lipY - 43*Math.sin(a);
+  return { x,y,a,lipX,lipY, wristX:x-14*Math.cos(a)-80*Math.sin(a),
+    wristY:y-14*Math.sin(a)+80*Math.cos(a) };
 }
 
-// Lift at the wrist first. The bent elbow follows, opening only at the top.
-function reach(p, upper, forearm, wrist) {
-  const { path, place } = p;
-  const point = (origin, angle, length, inset = 0) => [
-    origin[0] + length*Math.cos(angle) - inset*Math.sin(angle),
-    origin[1] + length*Math.sin(angle) + inset*Math.cos(angle),
-  ];
-  const base = [0,0];
-  const elbow = point(base, upper, 207);
-  const cuff = point(elbow, forearm, 194);
-  const arm = (d, n) => point(base, upper, d, n);
-  const lower = (d, n) => point(elbow, forearm, d, n);
-
-  place(...cuff, wrist + Math.PI/2, 1, () => {
-    path("M-31 9Q-39 -16 -40 -40Q-40 -56 -27 -47L-20 -39L-20 -64Q-19 -73 -10 -70Q1 -81 9 -70Q22 -75 23 -60Q34 -65 34 -47L30 9Z",white);
-    path("M-10 -69l1 26M9 -70l1 26M23 -60l-1 22", null, 3.3);
+function drink(p,t) {
+  const {path,place,ctx} = p;
+  const {x,y,a,wristX:wx,wristY:wy} = sipPose(t);
+  path("M526 942Q564 741 622 734C679 713 685 747 777 827L866 978L570 973Z",ink);
+  path("M490 980Q535 961 550 882Q594 884 602 933L576 984Q573 1016 512 1017Q449 1010 490 980Z",white,5);
+  path("M479 1006Q543 1009 589 916L645 917L617 987C608 1035 457 1055 479 1006Z",white,5);
+  path("M742 702Q763 625 827 603C916 575 1003 668 958 923L838 996Q739 969 721 889Z",white,5);
+  path("M883 649l28 25M729 876l24 40",null,4);
+  place(x,y,a,1,()=>{
+    path("M26 35Q45 -1 57 28Q67 47 105 82L80 130L33 82Z",white);
+    cup(p,true);
+    path("M-18 84C-46 71 -67 51 -52 29Q-48 22 -42 31L-26 49C-38 11 -12 21 4 56L9 71L-8 92Z", white,4.7);
+    path("M-49 43l10 14",null,3);
   });
-  // The inside seam ends at the intersection of both sleeve tangents.
-  const bend = Math.tan((upper-forearm)/2);
-  const inset = Math.min(126, 49 * bend);
-  const inside = arm(207-inset, -49);
-  const cap = arm(207+48*bend, 49);
-  path(`M${arm(-25,-31)} Q${arm(0,-54)} ${arm(27,-49)}
-    Q${arm(80,-57)} ${arm(188-inset,-49)} Q${inside} ${lower(inset+19,-48)}
-    L${lower(194,-38)} L${lower(194,38)}
-    Q${lower(105,47)} ${lower(14,50)}
-    Q${cap} ${arm(193,50)}
-    Q${arm(70,59)} ${arm(7,42)}`, white, 5);
-  path(`M${lower(175,-39)}L${lower(175,39)} M${arm(155,19)}l-16 14 M${arm(57,-26)}L${arm(83,-29)}`, null, 4);
+  ctx.save();
+  ctx.globalAlpha *= .58;
+  steam(p,x-10,y-15,t);
+  ctx.restore();
+  // One continuous contour from the shoulder to the moving cuff, never
+  // swivelling a detached forearm or changing which hand holds the cup.
+  const ex = 708 + (682-y)*.14, ey = 872 - (682-y)*.46;
+  path(`M796 681Q756 685 ${ex-5} ${ey-88}
+    L${wx+30} ${wy-30}Q${wx-14} ${wy-24} ${wx-29} ${wy+10}
+    Q${ex-71} ${ey+14} ${ex-27} ${ey+17}
+    Q${ex+64} ${ey+34} 843 750`, white,5);
+  path(`M${wx+36} ${wy-15}q-36 2 -54 42M${ex-5} ${ey-88}l-4 25M800 704q12 10 18 29`, null,4);
+  reader(p,826,507,1);
+}
+
+function sip(p, scene) {
+  livingRoom(p,scene,false);
+  chair(p,()=>drink(p,scene.time-coffeeCut));
+}
+
+// Both feet and the waist stay planted. The cuffs, clasped fingers and
+// shoulders share one arc. Hold upright for a breath between sides.
+export function stretchAngle(t) {
+  const s = t % 24;
+  const bend = (delay) => ease((s-delay)/3)-ease((s-delay-4.6)/3.2);
+  return .155*(bend(1.6)-bend(13.6));
 }
 
 function stretch(p,scene) {
-  const {path,place,oval}=p;
-  const t=scene.time;
-  panorama(p,scene);
-  plant(p,1076,902,.86,t);
-  cat(p,scene.catTime ?? t,232,898,.94,-1);
-  const phase = t % 22;
-  const extend = (start, end) => ease((phase-start)/3.5) - ease((phase-end)/3.75);
-  const a = extend(2.68,11.2);
-  const sway = Math.sin((t-4.6)*.85)*a;
-  place(608,988, .055*sway,1,()=>{
-    place(-608,-988-21*a,0,1,()=>{
-      path("M462 940L435 1129Q602 1156 774 1132L745 950Z",ink,5);
-      path("M601 1081l-3 52",null,4,white);
-      path("M498 582Q527 557 570 554H656Q726 557 749 596L788 981Q675 1040 430 977Q467 664 498 582Z",white,5);
-      for (const sign of [-1,1]) {
-        const delay = .13*sign;
-        const turn = extend(2.9+delay,11.1+delay);
-        const bend = extend(2.48+delay,11.5+delay);
-        const fingers = extend(2.4+delay,11.6+delay);
-        place(611+104*sign,605,0,1,()=>{
-          p.ctx.scale(sign,1);
-          reach(p, 1.39 - 2.72*turn, 1.11 - 3.58*bend, 1.42 - 3.7*fingers);
-        });
-      }
-      path("M498 809l22 113M682 951l26-54M460 966q59 30 136 31",null,4);
-      // Head viewed from behind, ponytail resting down the back.
-      place(609,445-10*a,.07*sway,1,()=>{
-        path("M-53 64L-55 114Q-3 138 53 113L52 55Z",white);
-        oval(0,0,114,115,ink);
-        path("M-108 -10C-108 -159 109 -156 109 -11L97 -11C89 -133 -87 -134 -97 -9Z",white,3.7);
-        oval(-110,12,23,37,white);
-        oval(110,12,23,37,white);
-        path("M-113 49q8 44 48 64M113 50q2 47-29 79M-97 11l8 13");
-        path("M-68 -30l9 22M73 -36L65 -13",null,3.5,white);
-        path("M-44 73Q-2 43 41 75L39 95H-47Z",peach,3.5);
-        place(-7,81,-.15*sway,1,()=>{
-          path("M-33 1C-81 44 -122 255 7 250C98 246 36 157 46 79Q58 1 4 -1Z",ink);
-          path("M-43 71Q-61 113 -52 144M16 40l8 44",null,3,white);
-        });
-      });
+  const { path, oval, place } = p;
+  livingRoom(p,scene,true);
+  oval(605,1134,266,62,butter);
+  path("M497 940L473 1095Q402 1147 462 1147L533 1148L564 940ZM638 944L662 1146H739Q794 1146 722 1094L710 949Z",white,5);
+  path("M480 1058q37 11 65 2M654 1060q34 7 64 -1");
+  path("M533 668L462 962Q568 1009 734 963L675 667Z",ink);
+  const angle = stretchAngle(scene.time);
+  place(604,683,angle,1,()=>{
+    // Joined arms, back and hem, with the hands already above the head.
+    path("M-77 -8Q-65 -74 -106 -182C-124 -248 -145 -347 -76 -422L-38 -390Q-81 -296 -31 -245H35Q75 -285 39 -398L86 -416Q145 -300 102 -176Q65 -78 82 -15Q85 30 0 26Q-77 29 -77 -8Z",white,5);
+    path("M-76 -421Q-57 -469 -28 -473C-12 -475 33 -462 43 -458L57 -431Q17 -435 -9 -436Q-30 -433 -40 -391Z",white,5);
+    path("M44 -392L21 -435C4 -441 -4 -462 -44 -468Q-67 -473 -51 -487Q-37 -508 -21 -501Q-6 -516 19 -494Q63 -471 86 -414Z",white,5);
+    path("M-59 -481q23 -8 45 10M-47 -491q18 -5 41 10",null,3.6);
+    path("M-63 -440Q-40 -459 -4 -477C20 -489 45 -458 30 -447Q12 -430 -23 -424L-39 -394L-74 -419",white,5);
+    path("M-5 -463l23 -11M4 -453l24 -13M12 -443l18 -11",null,3.4);
+    path("M-76 -422l38 30M40 -395l48 -22M-85 -397l35 27M49 -374l45 -23M-72 -129l18 27M50 -89Q34 -41 -32 -27",null,4);
+    path("M-31 -216L-31 -246H31V-216Q-2 -201 -31 -216Z",white,5);
+    oval(0,-267,75,79,ink);
+    path("M-76 -269C-76 -374 77 -374 76 -269L64 -268C62 -357 -63 -357 -64 -267Z",white,4);
+    oval(-73,-253,15,27,white,4);
+    oval(73,-253,15,27,white,4);
+    path("M-33 -202Q-5 -239 31 -202L26 -181H-29Z",peach,4);
+    place(0,-202,-angle*.76,1,()=>{
+      path("M-31 20C-18 -22 28 -13 34 29C39 71 61 128 12 134C-47 141 -40 79 -31 20Z",ink);
+      path("M10 38q13 16 11 41M-23 51l-1 20",null,3,white);
     });
   });
 }
@@ -190,6 +173,7 @@ function stretch(p,scene) {
 export function drawBreak(p,scene,kind) {
   p.ctx.fillStyle=white;
   p.ctx.fillRect(0,0,1254,1254);
-  if(kind==="short") coffee(p,scene);
-  else stretch(p,scene);
+  if (kind === "long") stretch(p,scene);
+  else if (scene.time < coffeeCut) brew(p,scene);
+  else sip(p,scene);
 }

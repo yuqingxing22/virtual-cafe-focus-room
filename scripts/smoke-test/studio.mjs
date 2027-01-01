@@ -33,7 +33,7 @@ try {
   const first = await canvas.screenshot();
   await page.waitForTimeout(900);
   assert(!first.equals(await canvas.screenshot()));
-  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [1366, 768]]) {
+  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [1366, 768], [320, 568], [375, 667], [1366, 768]]) {
     await page.setViewportSize({ width, height });
     const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     assert.deepEqual(dimensions, [width, height]);

@@ -30,6 +30,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   assert.equal(requests.some((u) => u.includes("/audio/")), false);
   const canvas = page.locator("canvas");
+  await page.locator(".desk-still").waitFor({ state: "detached" });
   const first = await canvas.screenshot();
   await page.waitForTimeout(900);
   assert(!first.equals(await canvas.screenshot()));
@@ -196,6 +197,7 @@ try {
   await click("Back to focus");
   assert.equal(await task.inputValue(), "Studio test");
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("img.desk-still").waitFor();
   await click("Long break");
   await click("Start break");
   await page.locator("img.break-still").waitFor();
@@ -204,6 +206,7 @@ try {
   assert.equal(await page.locator(".studio-art").getAttribute("data-scene"), "long");
   await click("Back to focus");
   await button("Set timer 45:00").waitFor();
+  await page.locator("img.desk-still").waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Settings");
   await click("中文");

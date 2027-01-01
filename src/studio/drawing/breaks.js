@@ -57,7 +57,7 @@ function mug(p,t,x,y,amount){
 function pour(p,t) {
   const {path,place,oval,ctx}=p;
   const loop=t%15;
-  const tilt=ease((loop-.7)/2)-ease((loop-6.9)/2);
+  const tilt=ease((loop-.35)/1.75)-ease((loop-6.9)/2.3);
   const y=547-44*tilt+4*Math.sin(t*1.4);
   const angle=-.67*tilt;
   const lipX=648-226*Math.cos(angle)+76*Math.sin(angle);
@@ -73,24 +73,26 @@ function pour(p,t) {
     ctx.save();
     ctx.clip(new Path2D("M-179 -64L-221 -72L-186 -31C-212 5 -221 57 -175 81Q-102 107 -42 77Q7 59 -46 -46L-47 -64Z"));
     ctx.rotate(-angle);
-    const surface=-13-59*tilt+17*ease((loop-3)/5);
+    const surface=-13-59*tilt+17*(ease((loop-3)/5)-ease((loop-10)/4));
     ctx.fillStyle="#765244";
     ctx.fillRect(-300,surface,400,320);
     ctx.restore();
     path("M-189 -72Q-119 -108 -35 -75L-35 -59L-189 -60Z",ink);
     oval(-114,-97,15,8,ink);
     path("M-177 5q-15 35 6 47",null,5,white);
-    path("M22 -19Q50 -46 66 -17L82 4L48 44C18 33 0 24 6 -3Q7 -17 25 -10L37 -6M10 6l16 7M16 21l11 5",white);
+    path("M22 -19Q50 -46 66 -17L87 19L61 52C18 33 0 24 6 -3Q7 -17 25 -10L37 -6M10 6l16 7M16 21l11 5",white);
   });
-  path(`M898 652Q876 ${y+112} 719 ${y-4}Q690 ${y} 674 ${y+46}C780 ${y+159} 846 807 950 724`,white,5);
-  path(`M715 ${y+7}l-24 36M843 711l37 2`);
+  const handX = 648 + 62*Math.cos(angle) - 14*Math.sin(angle);
+  const handY = y + 62*Math.sin(angle) + 14*Math.cos(angle);
+  path(`M898 652Q876 ${handY+112} ${handX+22} ${handY-20}q-31 4 -56 57C780 ${handY+159} 846 807 950 724`,white,5);
+  path(`M${handX+26} ${handY-1}l-35 36M843 711l37 2`);
 }
 
 function coffee(p,scene) {
   const {path,place}=p;
   const t=scene.time;
   counter(p,t);
-  mug(p,t,440,828,ease((t%15-3)/4));
+  mug(p,t,440,828,ease((t%15-3)/4)-ease((t%15-10)/4));
   const lean=.025*Math.sin(1.3*t);
   place(926,948,lean,1,()=>{
     place(-926,-948,0,1,()=>{
@@ -98,7 +100,7 @@ function coffee(p,scene) {
       path("M785 642Q819 581 918 569Q993 555 1036 622Q1079 721 1091 949Q1081 1014 895 1009Q809 1008 748 966Q756 837 767 731Z",white,5);
       path("M833 848Q828 920 853 967M1007 655l18 43M986 999l39-19",null,4);
       // Face the counter with the near ear on the right.
-      reader(p,t,882,596,-.13+.04*Math.sin(t),1.21,-1);
+      reader(p,t,882,596,-.14,1.21,-1);
     });
   });
   pour(p,t);
@@ -109,26 +111,60 @@ function coffee(p,scene) {
   path("M818 770l26-19M661 783l-8 49M864 642l-19 23",null,4);
 }
 
+// Lift at the wrist first. The bent elbow follows, opening only at the top.
+function reach(p, upper, forearm, wrist) {
+  const { path, place } = p;
+  const point = (origin, angle, length, inset = 0) => [
+    origin[0] + length*Math.cos(angle) - inset*Math.sin(angle),
+    origin[1] + length*Math.sin(angle) + inset*Math.cos(angle),
+  ];
+  const base = [0,0];
+  const elbow = point(base, upper, 207);
+  const cuff = point(elbow, forearm, 194);
+  const arm = (d, n) => point(base, upper, d, n);
+  const lower = (d, n) => point(elbow, forearm, d, n);
+
+  place(...cuff, wrist + Math.PI/2, 1, () => {
+    path("M-31 9Q-39 -16 -40 -40Q-40 -56 -27 -47L-20 -39L-20 -64Q-19 -73 -10 -70Q1 -81 9 -70Q22 -75 23 -60Q34 -65 34 -47L30 9Z",white);
+    path("M-10 -69l1 26M9 -70l1 26M23 -60l-1 22", null, 3.3);
+  });
+  // The inside seam ends at the intersection of both sleeve tangents.
+  const bend = Math.tan((upper-forearm)/2);
+  const inset = Math.min(126, 49 * bend);
+  const inside = arm(207-inset, -49);
+  const cap = arm(207+48*bend, 49);
+  path(`M${arm(-25,-31)} Q${arm(0,-54)} ${arm(27,-49)}
+    Q${arm(80,-57)} ${arm(188-inset,-49)} Q${inside} ${lower(inset+19,-48)}
+    L${lower(194,-38)} L${lower(194,38)}
+    Q${lower(105,47)} ${lower(14,50)}
+    Q${cap} ${arm(193,50)}
+    Q${arm(70,59)} ${arm(7,42)}`, white, 5);
+  path(`M${lower(175,-39)}L${lower(175,39)} M${arm(155,19)}l-16 14 M${arm(57,-26)}L${arm(83,-29)}`, null, 4);
+}
+
 function stretch(p,scene) {
   const {path,place,oval}=p;
   const t=scene.time;
   panorama(p,scene);
   plant(p,1076,902,.86,t);
-  cat(p,t,243,898,.95,0,-1);
-  const a = ease((t%14-.35)/3)-ease((t%14-8)/3);
-  const sway=Math.sin(t*.93)*a;
+  cat(p,scene.catTime ?? t,232,898,.94,-1);
+  const phase = t % 22;
+  const extend = (start, end) => ease((phase-start)/3.5) - ease((phase-end)/3.75);
+  const a = extend(2.68,11.2);
+  const sway = Math.sin((t-4.6)*.85)*a;
   place(608,988, .055*sway,1,()=>{
     place(-608,-988-21*a,0,1,()=>{
       path("M462 940L435 1129Q602 1156 774 1132L745 950Z",ink,5);
       path("M601 1081l-3 52",null,4,white);
       path("M498 582Q527 557 570 554H656Q726 557 749 596L788 981Q675 1040 430 977Q467 664 498 582Z",white,5);
-      for(const sign of [-1,1]){
-        place(611+104*sign,605,sign*(1-a)*1.52,1,()=>{
+      for (const sign of [-1,1]) {
+        const delay = .13*sign;
+        const turn = extend(2.9+delay,11.1+delay);
+        const bend = extend(2.48+delay,11.5+delay);
+        const fingers = extend(2.4+delay,11.6+delay);
+        place(611+104*sign,605,0,1,()=>{
           p.ctx.scale(sign,1);
-          path("M-31 24C-29 -95 57 -185 -101 -338L-37 -393C103 -237 178 -153 30 101",white,5);
-          path("M-85 -320l66-53M48 -210l36 31M17 -56l2-30",null,4);
-          path("M-93 -345Q-143 -367 -145 -400Q-145 -413 -132 -406L-119 -397Q-143 -438 -124 -440Q-121 -453 -109 -447Q-99 -457 -89 -439Q-66 -421 -46 -388Z",white,4.5);
-          path("M-124 -440l18 25M-109 -446l17 23M-89 -437l11 13",null,3.2);
+          reach(p, 1.39 - 2.72*turn, 1.11 - 3.58*bend, 1.42 - 3.7*fingers);
         });
       }
       path("M498 809l22 113M682 951l26-54M460 966q59 30 136 31",null,4);

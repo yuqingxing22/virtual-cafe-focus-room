@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bean, Bird, Car, Check, CloudRain, Coffee, Keyboard, Pause, PencilLine, Play, Utensils, X, Plus, Trash, Sunrise, Sun, Moon } from "./PenIcons.jsx";
 import { readStored } from "../lib/storage.js";
+import InkStill from "./InkStill.jsx";
 import SoundSlider from "../components/SoundSlider.jsx";
 import StampCard from "../components/StampCard.jsx";
 import TimeSlotButtons from "../components/TimeSlotButtons.jsx";
@@ -27,6 +28,13 @@ export function Sheet({ children, close, title, t }) {
       </motion.div>
     </dialog>
   );
+}
+
+function Cover({ room, alt, className }) {
+  return <span className={className || "gallery-cover"}>
+    <img src={room.src} alt={alt} loading="lazy" />
+    {!room.personal && <InkStill id={room.id} thumbnail />}
+  </span>;
 }
 
 export function Wallpapers({ sound, t, close }) {
@@ -57,7 +65,7 @@ export function Wallpapers({ sound, t, close }) {
           {rooms.map((room, i) => <div key={room.id}>
             <motion.button {...pressable} aria-pressed={room === sound.room}
               onClick={() => { sound.choose(room); close(); }}>
-              <img src={room.src} alt={room.name || t.rooms[i]} loading="lazy" />
+              <Cover room={room} alt={room.name || t.rooms[i]} />
               {room === sound.room && <Check className="selected-photo" size={20} />}
             </motion.button>
             {personal && (removing === room.id
@@ -81,7 +89,7 @@ export function StudioMixer({ t, copy, sound }) {
   const keys = Object.keys(layers).filter((key) => key !== "birds" || sound.timeSlot === "morning");
   return <>
     <div className="studio-row mix-play">
-      <img className="mix-cover" src={sound.room.src} alt={sound.room.name || t.rooms[sound.index]} />
+      <Cover className="mix-cover" room={sound.room} alt={sound.room.name || t.rooms[sound.index]} />
       <button className="studio-button" aria-pressed={sound.enabled} onClick={sound.toggle}>
         {sound.enabled ? <Pause size={15} /> : <Play size={15} />}
         {sound.enabled ? t.quiet : t.audio}

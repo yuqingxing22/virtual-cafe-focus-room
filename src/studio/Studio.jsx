@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft, ChevronRight, Maximize, Minimize, Pause, Play,
   RotateCcw, Settings, SlidersHorizontal, Square, Volume2, VolumeX, Minus, Plus,
@@ -16,7 +16,7 @@ import { StudioMusic, useStudioMusic, VideoPlayer } from "./StudioMusic.jsx";
 import { Sheet, Duration, Journal, Preferences, StudioMixer, Wallpapers, inks } from "./StudioPanels.jsx";
 import { useStudioSound } from "./useStudioSound.js";
 import { useStudioUpdate } from "./wallpapers.js";
-
+import InkStill from "./InkStill.jsx";
 const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
 const returnKey = "cafe-focus-await-return";
@@ -68,19 +68,30 @@ function TimerFace({ value }) {
   </span>;
 }
 
+// Keep the new pose on screen while the animation engine loads.
+function AnimatedScene(props) {
+  const [ready, setReady] = useState(false);
+  return <>
+    {!ready && <InkStill id={props.id} away={props.away} />}
+    <Suspense fallback={null}>
+      <InkEffects {...props} onReady={setReady} />
+    </Suspense>
+  </>;
+}
+
 function Artwork({ t, sound, playing, animated, away }) {
   const { room, rooms, index, choose } = sound;
+  const picture = useRef(null);
   const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
   const title = away ? (away === "short" ? t.coffeeScene : t.stretchScene) : room.name || t.rooms[index];
   const id = room.personal ? "6" : room.id;
   return <figure className="studio-art" aria-live="polite" aria-label={title} data-scene={away || "desk"}>
     {(!room.personal || away) && <div className="studio-picture">
       <motion.div key={room.id} variants={fade} initial="hidden" animate="shown">
-        {!room.personal && <img src={room.src} alt="" draggable="false" fetchPriority="high" />}
-        {(animated || away) && <Suspense fallback={null}>
-          <InkEffects id={id} rain={sound.layerMix.rain} playing={playing}
-            away={away} animated={animated} />
-        </Suspense>}
+        {!room.personal && <img ref={picture} src={room.src} alt="" draggable="false" fetchPriority="high" />}
+        {animated
+          ? <AnimatedScene id={id} picture={picture} rain={sound.layerMix.rain} playing={playing} away={away} />
+          : <InkStill id={id} away={away} />}
       </motion.div>
     </div>}
     <figcaption>

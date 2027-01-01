@@ -5,17 +5,16 @@ import { readStored, writeStored } from "../lib/storage.js";
 import { TIME_SLOTS } from "../lib/timeSlot.js";
 import { useWallpapers } from "./wallpapers.js";
 
-const presets = [
-  { seat: "window", slot: "morning", color: "#a6e6c3",
-    mix: { birds: .42, keys: .27, rain: 0, cafe: .12, cups: .12, traffic: .08, backCounter: 0 } },
-  { seat: "bar", slot: "day", color: "#b8ddfa",
-    mix: { birds: .2, keys: .12, rain: .58, cafe: .42, cups: .3, traffic: .12, backCounter: .22 } },
-  { seat: "quiet", slot: "night", color: "#a6e6c3",
+// Keep the published IDs stable so each scene retains its own local ASMR mix.
+const cafe = {
+  seat: "bar", slot: "day", color: "#b8ddfa",
+  mix: { birds: .2, keys: .12, rain: .58, cafe: .42, cups: .3, traffic: .12, backCounter: .22 },
+};
+export const ROOMS = [
+  { id: "6", src: assetPath("assets/scenes/studio/06.webp"), seat: "quiet", slot: "night", color: "#a6e6c3",
     mix: { birds: .15, keys: .16, rain: .28, cafe: 0, cups: 0, traffic: .08, backCounter: 0 } },
+  { id: "5", src: assetPath("assets/scenes/studio/05.webp"), ...cafe },
 ];
-export const ROOMS = [6, 5, 4, 1, 2, 3].map((id) => ({
-  ...presets[(id - 1) % 3], id: String(id), src: assetPath("assets/scenes/studio/0" + id + ".webp"),
-}));
 
 const roomKey = "cafe-focus-studio-room";
 const mixKey = (room) => "cafe-focus-studio-mix-" + room.id;
@@ -37,14 +36,17 @@ function readMix(room, restored) {
 
 export function useStudioSound(restored) {
   const library = useWallpapers();
-  const rooms = useMemo(() => [...ROOMS, ...library.pictures.map((pic) => ({ ...presets[1], ...pic }))],
+  const rooms = useMemo(() => [...ROOMS, ...library.pictures.map((pic) => ({ ...cafe, ...pic }))],
     [library.pictures]);
-  const [selected, select] = useState(() => readStored(roomKey, "6", validRoom));
+  const [choice, select] = useState(() => readStored(roomKey, ROOMS[0].id, () => true));
+  const selected = validRoom(choice) ? choice : ROOMS[0].id;
   const index = Math.max(0, rooms.findIndex((entry) => entry.id === selected));
   const room = rooms[index];
-  const [mixes, setMixes] = useState(() => ({
-    [selected]: readMix({ ...(selected.startsWith("local-") ? presets[1] : room), id: selected }, restored),
-  }));
+  const [mixes, setMixes] = useState(() => {
+    // A resumed timer from a retired scene must not overwrite the current wallpaper's mix.
+    const initial = selected.startsWith("local-") ? { ...cafe, id: selected } : room;
+    return { [selected]: readMix(initial, selected === choice ? restored : null) };
+  });
   const { slot, mix } = useMemo(() => mixes[room.id] ?? readMix(room), [room, mixes]);
   const modes = useMemo(() => ({ time: slot, jazz: "cafe" }), [slot]);
   const audio = useAmbientAudio(mix, modes);

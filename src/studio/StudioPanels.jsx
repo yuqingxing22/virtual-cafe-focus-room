@@ -53,7 +53,7 @@ export function Wallpapers({ sound, t, close }) {
       const rooms = sound.rooms.filter((room) => !!room.personal === personal);
       return !!rooms.length && <section key={String(personal)}>
         <h3>{personal ? t.personal : t.builtIn}</h3>
-        <div className="studio-gallery">
+        <div className="studio-gallery" data-personal={personal}>
           {rooms.map((room, i) => <div key={room.id}>
             <motion.button {...pressable} aria-pressed={room === sound.room}
               onClick={() => { sound.choose(room); close(); }}>

@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ChevronLeft, ChevronRight, CloudRain, Maximize, Minimize, Moon, Pause, Play,
-  RotateCcw, Settings, SlidersHorizontal, Square, Sun, Volume2, VolumeX, Minus, Plus,
+  RotateCcw, Settings, SlidersHorizontal, Square, Volume2, VolumeX, Minus, Plus,
 } from "./PenIcons.jsx";
+import { Doodle } from "./StudioIcons.jsx";
 import { STUDIO_COPY } from "../data/copy.js";
 import { useFocusSession } from "../hooks/useFocusSession.js";
 import { useLanguage } from "../hooks/useLanguage.js";
@@ -20,7 +21,7 @@ const InkEffects = lazy(() => import("./InkEffects.jsx"));
 const modes = { focus: 25, short: 5, long: 15 };
 
 function IconButton({ label, children, ...props }) {
-  return <motion.button className="ink-icon" type="button" aria-label={label} title={label}
+  return <motion.button className="ink-icon" type="button" aria-label={label} data-tip={label}
     whileTap={{ scale: .91 }} transition={SPRING.press} {...props}>{children}</motion.button>;
 }
 
@@ -34,10 +35,10 @@ function TimerFace({ value }) {
 function Artwork({ t, sound, playing, animated, gallery }) {
   const { room, rooms, index, choose } = sound;
   const shift = (delta) => choose(rooms[(index + delta + rooms.length) % rooms.length]);
-  const Icon = { morning: Sun, day: CloudRain, night: Moon }[room.slot];
+  const Icon = room.slot === "night" ? Moon : CloudRain;
   return <figure className="studio-art">
     {!room.personal && <div className="studio-picture">
-      <motion.div className={Number(room.id) < 4 ? "wide-art" : ""} key={room.id}
+      <motion.div key={room.id}
         variants={fade} initial="hidden" animate="shown">
         <img src={room.src} alt={t.rooms[index]} draggable="false" fetchPriority="high" />
         {animated && <Suspense fallback={null}>
@@ -136,7 +137,7 @@ export default function Studio({ restored }) {
       {sound.room.personal && <motion.img key={sound.room.id} alt="" className="user-wallpaper"
         variants={fade} initial="hidden" animate="shown" src={sound.room.src} />}
       <header className="studio-head" inert={!!tool}>
-        <h1><img alt="" src="/icons/studio.svg" />Focus Studio</h1>
+        <h1><img alt="" src="/icons/studio-ink.svg" />Focus Studio</h1>
         <div>
           <IconButton label={sound.enabled ? t.quiet : t.audio} aria-pressed={sound.enabled} onClick={sound.toggle}>
             {sound.enabled ? <Volume2 /> : <VolumeX />}
@@ -153,14 +154,16 @@ export default function Studio({ restored }) {
         <Artwork t={t} sound={sound} animated={animated && !reduced} playing={music.playing} gallery={() => show("wallpapers")} />
         <section className="studio-clock" aria-label={copy.durationAria} data-small={small}>
           <button className="timer-fold" aria-label={small ? t.openTimer : t.foldTimer}
+            data-tip={small ? t.openTimer : t.foldTimer}
             aria-expanded={!small} onClick={() => setSmall(!small)}>
             {small ? <><Plus size={18} />{time}</> : <Minus size={19} />}
           </button>
           <div className="clock-modes">
             {Object.keys(modes).map((key) => <button key={key} aria-pressed={key === mode}
+              aria-label={t[key]} data-tip={t[key]}
               onClick={() => { if (mode !== key) changeMode(key); }}>
               {mode === key && <motion.span className="mode-marker" layoutId={reduced ? undefined : "mode-marker"} transition={SPRING.press} />}
-              {t[key]}
+              <Doodle name={key} />
             </button>)}
           </div>
           {done ? <div className="studio-done" role="status">
@@ -177,8 +180,9 @@ export default function Studio({ restored }) {
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />
             </label> : <p className="rest-hint">{t.takeBreak}</p>}
           <div className="timer-actions">
-            <motion.button className="studio-button" onClick={start} {...pressable}>
-              {running ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}{startLabel}
+            <motion.button className="studio-button" aria-label={startLabel} data-tip={startLabel}
+              onClick={start} {...pressable}>
+              {running ? <Pause /> : <Play />}
             </motion.button>
             <IconButton label={busy ? copy.end : done ? t.back : t.adjust} onClick={() => {
               if (busy) changeMode(mode);

@@ -4,10 +4,6 @@ import { CanvasStage, useApplication, useTick } from "../canvas/index.js";
 // Coordinates in each original drawing, before the illustration is fit to its container.
 // Each pane is a rectangle of clear glass, clear of the frame, trees and reader.
 const anchors = {
-  1: { mug: [252, 702], glass: [[1050, 185, 285, 120]], notes: [680, 206] },
-  2: { mug: [903, 834], glass: [[218, 320, 214, 110], [473, 94, 116, 195], [96, 327, 80, 120]], notes: [851, 436] },
-  3: { mug: [1017, 834], stars: [[959, 232], [1024, 163], [1307, 270]], notes: [515, 386] },
-  4: { glass: [[855, 475, 105, 143], [1018, 459, 85, 161]], notes: [646, 397] },
   5: { mug: [228, 875], glass: [[410, 200, 104, 220], [276, 345, 100, 88], [210, 475, 150, 91]], notes: [629, 455] },
   6: { stars: [[909, 224], [1100, 294], [935, 391], [862, 282]], notes: [749, 414] },
 };
@@ -56,7 +52,7 @@ function Lines({ id, rain, playing }) {
     const time = clock.current;
     const { mug, glass, notes, stars } = anchors[id];
     g.clear();
-    g.scale.set(app.screen.width / (Number(id) < 4 ? 1448 : 1254));
+    g.scale.set(app.screen.width / 1254);
     if (mug) drawSteam(g, mug, time);
     if (stars) drawStars(g, stars, time);
     if (id === "6") {
@@ -75,15 +71,6 @@ function Lines({ id, rain, playing }) {
       }
     }
     if (glass) drawRain(g, glass, time, rain);
-    // A leaf drifting past the open window in the two morning scenes.
-    if (id === "4" || id === "1") {
-      const f = (time / 5) % 1;
-      const [x, y] = glass[0];
-      const a = x + 46 + 28 * Math.sin(f * 7);
-      const b = y + f * 117;
-      g.moveTo(a, b).quadraticCurveTo(a + 21, b + 3, a + 23, b - 21)
-        .quadraticCurveTo(a, b - 22, a, b).fill({ color: 0x4aab80, alpha: .84 * Math.sin(f * Math.PI) });
-    }
     if (playing) {
       const f = time * .38 % 1;
       const x = notes[0] + 36 * f;

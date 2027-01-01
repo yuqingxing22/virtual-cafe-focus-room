@@ -395,7 +395,7 @@ export const COPY = {
 
 export const STUDIO_COPY = {
   en: {
-    rooms: ["Night Reading", "Rainy Café", "Window Seat", "Morning Desk", "Coffee Break", "Moonlit Attic"],
+    rooms: ["Night Reading", "Rainy Café"],
     wallpapers: "Wallpapers", sound: "ASMR", music: "Music", journal: "Focus log",
     fold: "Hide tools", expand: "Show tools", upload: "Add a photo", personal: "My photos", builtIn: "Collection",
     private: "Stored on this device only", remove: "Remove photo", confirmRemove: "Remove",
@@ -426,7 +426,7 @@ export const STUDIO_COPY = {
     completed: "Focus complete", restDone: "Break complete", close: "Close", stop: "Stop playback",
   },
   zh: {
-    rooms: ["灯下夜读", "雨天咖啡馆", "窗边一角", "晨光书桌", "咖啡时光", "月下阁楼"],
+    rooms: ["灯下夜读", "雨天咖啡馆"],
     wallpapers: "壁纸", sound: "ASMR", music: "音乐", journal: "专注记录",
     fold: "收起工具栏", expand: "展开工具栏", upload: "导入图片", personal: "我的壁纸", builtIn: "内置壁纸",
     private: "图片仅保存在本机", remove: "移除壁纸", confirmRemove: "确认移除",

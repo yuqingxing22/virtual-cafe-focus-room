@@ -33,12 +33,27 @@ try {
   const first = await canvas.screenshot();
   await page.waitForTimeout(900);
   assert(!first.equals(await canvas.screenshot()));
-  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [1366, 768], [320, 568], [375, 667], [1366, 768]]) {
+  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844], [360, 740], [320, 568], [375, 667], [1366, 768]]) {
     await page.setViewportSize({ width, height });
     const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
     assert.deepEqual(dimensions, [width, height]);
   }
   console.log("PASS  animated default wallpaper, quiet first visit and viewport fit");
+  for (const name of ["Focus", "Short break", "Long break", "Start"]) {
+    const target = button(name);
+    assert.equal(await target.innerText(), "");
+    assert.equal(await target.locator("svg").getAttribute("stroke"), "currentColor");
+    assert.equal(await target.evaluate((el) => getComputedStyle(el, "::before").opacity), "0");
+    await target.hover();
+    await page.waitForFunction((el) => getComputedStyle(el, "::before").opacity === "1", await target.elementHandle());
+    assert.equal(await target.evaluate((el) => getComputedStyle(el, "::before").content), JSON.stringify(name));
+  }
+  await page.mouse.move(0, 0);
+  await click("Long break");
+  await button("Set timer 15:00").waitFor();
+  await click("Focus");
+  await button("Set timer 25:00").waitFor();
+  console.log("PASS  hand-drawn timer buttons, hover labels and long break");
   await click("Hide tools");
   await page.reload({ waitUntil: "domcontentloaded" });
   await click("Show tools");
@@ -105,7 +120,8 @@ try {
   await page.getByRole("slider", { name: "Birdsong" }).waitFor();
   await close();
   await click("Wallpapers");
-  assert.equal(await page.locator(".studio-gallery img").count(), 6);
+  assert.deepEqual(await page.locator(".studio-gallery img").evaluateAll((images) =>
+    images.map((image) => new URL(image.src).pathname.split("/").pop())), ["06.webp", "05.webp"]);
   await click("Night Reading");
   await page.reload({ waitUntil: "domcontentloaded" });
   await click("ASMR");

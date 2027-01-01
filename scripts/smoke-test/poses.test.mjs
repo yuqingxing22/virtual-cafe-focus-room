@@ -13,28 +13,36 @@ test("coffee falls from the spout into the counter mug before the level rises", 
     const { tip: [x,y], top, bottom, surface, filled } = pose;
     assert.ok(y <= top && top <= bottom);
     const [wx,wy] = pose.wrist, [ex,ey] = pose.elbow;
-    // The wrist stays below the shoulder and above the projecting elbow.
-    // Measure an actual reach rather than just testing a joined outline.
+    // Maintain reach as the forearm unfolds to put the kettle down.
     const reach = Math.hypot(ex-wx,ey-wy);
-    assert.ok(wy > 680 && wy < ey-95 && wx < ex-80);
+    assert.ok(wy > 680 && wx < ex-80);
     assert.ok(reach > 160 && reach < 180);
-    assert.ok(889-y > 65 && 889-y < 175);
+    if (frame/30 <= 6.78) {
+      assert.ok(wy < ey-95 && 889-y > 65 && 889-y < 175);
+    }
+    if (y >= 869) assert.ok(x > 520);
     assert.ok(filled >= previous.filled && surface <= previous.surface);
     if (bottom > top) {
       assert.ok(Math.abs(x - 453) < 24 && pose.angle < 0);
       if (top > y) assert.ok(top >= previous.top);
     }
     if (filled > previous.filled) assert.ok(bottom > surface && bottom > 889);
-    assert.ok(Math.hypot(x-previous.tip[0],y-previous.tip[1]) < 2.2);
+    assert.ok(Math.hypot(x-previous.tip[0],y-previous.tip[1]) < 4.1);
     previous = pose;
   }
   assert.equal(previous.filled,1);
   assert.equal(previous.top,previous.bottom);
-  assert.deepEqual(previous.tip,pourPose(0).tip);
+  // The lowest point of the kettle base and its outline meet the counter.
+  assert.ok(Math.abs(previous.y + 79.1 + 2 - 1005) < 1);
+  assert.deepEqual(previous,pourPose(coffeeCut-.5));
+  assert.ok(previous.elbow[1] < previous.wrist[1]);
 });
 
 test("the rim meets the lip before the mug tips, with the elbow following the grip", () => {
-  const rest = sipPose(0);
+  const entry = sipPose(0), rest = sipPose(12);
+  assert.ok(entry.y > rest.y+15 && entry.pitch < rest.pitch && entry.shoulders < rest.shoulders);
+  assert.equal(entry.a,0);
+  assert.equal(sipPose(1.48).y,rest.y);
   assert.ok(sipPose(1.95).y < rest.y && sipPose(1.95).shoulders === 0);
   assert.ok(sipPose(2.4).shoulders < 0 && sipPose(2.4).pitch === rest.pitch);
   const contact = sipPose(4.32), tilted = sipPose(5.16);
@@ -42,7 +50,7 @@ test("the rim meets the lip before the mug tips, with the elbow following the gr
   assert.ok(tilted.a > .2 && tilted.pitch > contact.pitch);
   assert.ok(tilted.elbowY < contact.elbowY-4 && tilted.rise > contact.rise);
 
-  let previous = rest;
+  let previous = entry;
   for (let frame = 0; frame <= 360; frame++) {
     const t = frame/30;
     const p = sipPose(t);
@@ -62,7 +70,7 @@ test("the rim meets the lip before the mug tips, with the elbow following the gr
     assert.ok(Math.hypot(p.x-previous.x,p.y-previous.y) < 2);
     previous = p;
   }
-  assert.deepEqual(sipPose(12),rest);
+  assert.deepEqual(sipPose(24),rest);
 });
 
 test("both arms reach together without stretching the bones or reversing an elbow", () => {

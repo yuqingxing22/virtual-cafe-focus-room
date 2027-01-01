@@ -57,9 +57,8 @@ export function Wallpapers({ sound, t, close }) {
           {rooms.map((room, i) => <div key={room.id}>
             <motion.button {...pressable} aria-pressed={room === sound.room}
               onClick={() => { sound.choose(room); close(); }}>
-              <img src={room.src} alt="" loading="lazy" />
+              <img src={room.src} alt={room.name || t.rooms[i]} loading="lazy" />
               {room === sound.room && <Check className="selected-photo" size={20} />}
-              <span>{room.name || t.rooms[i]}</span>
             </motion.button>
             {personal && (removing === room.id
               ? <div className="remove-photo">
@@ -82,7 +81,7 @@ export function StudioMixer({ t, copy, sound }) {
   const keys = Object.keys(layers).filter((key) => key !== "birds" || sound.timeSlot === "morning");
   return <>
     <div className="studio-row mix-play">
-      <strong>{sound.room.name || t.rooms[sound.index]}</strong>
+      <img className="mix-cover" src={sound.room.src} alt={sound.room.name || t.rooms[sound.index]} />
       <button className="studio-button" aria-pressed={sound.enabled} onClick={sound.toggle}>
         {sound.enabled ? <Pause size={15} /> : <Play size={15} />}
         {sound.enabled ? t.quiet : t.audio}

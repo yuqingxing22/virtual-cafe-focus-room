@@ -53,7 +53,7 @@
 .studio small, .studio p { color: var(--muted); }
 .studio small { font-size: 14px; }
 .studio-head, .studio-head h1, .studio-head > div, .studio-row, .studio-art figcaption,
-.studio .art-name, .timer-actions, .studio .studio-button, .studio-task, .studio .ink-icon,
+.timer-actions, .studio .studio-button, .studio-task, .studio .ink-icon,
 .clock-modes, .studio-dock, .studio-dock button, .studio-track, .studio-track button {
   display: flex;
   align-items: center;
@@ -118,16 +118,12 @@
 }
 .studio-picture > div { width: 100%; aspect-ratio: 1; position: relative; }
 .studio-picture img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(1.018); }
+.studio-picture .break-still { position: absolute; inset: 0; }
 /* Pixi updates its inline pixel size on the next frame. Fit the current artwork even mid-resize. */
 .studio-picture canvas { min-width: 100%; max-width: 100%; min-height: 100%; max-height: 100%; }
-.studio-art figcaption { gap: 4px; margin-top: 0; color: var(--muted); }
-.studio-art figcaption .ink-icon svg { width: 16px; }
-.studio .art-name { gap: 7px; min-height: 42px; font-size: 15px; font-weight: 500; color: var(--ink); }
-.studio .art-name span, .mix-play strong, .studio-gallery span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
-.studio .art-name { max-width: 66%; min-width: 0; }
-.mix-play .studio-button { flex: none; }
-.studio .art-name svg { width: 17px; }
-.studio .art-name:hover { color: var(--muted); }
+.studio-art figcaption { gap: 10px; min-height: 41px; color: var(--ink); }
+.studio-art figcaption .ink-icon svg { width: 18px; }
+.mix-cover { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; }
 .studio-clock {
   position: relative;
   display: flex;
@@ -185,6 +181,23 @@
   font-size: 17px;
 }
 .studio .rest-hint { display: grid; align-items: center; }
+.studio-task { position: relative; }
+.studio-task small {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 4px;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+}
+.studio-task:focus-within small { opacity: 1; }
+.return-scene { display: grid; gap: 26px; justify-items: center; text-align: center; }
+.return-scene h2 { font-size: clamp(28px, 8cqw, 40px); font-weight: 540; }
+.studio .return-scene button { background: #1c1c1c; color: white; padding: 14px 23px; }
+.studio .return-scene button:hover { background: #353535; }
+.return-scene small { display: none; }
+html[data-desktop=pinned] .return-scene button { display: none; }
+html[data-desktop=pinned] .return-scene small { display: block; }
 .studio-task input {
   flex: 1;
   min-width: 0;
@@ -567,7 +580,6 @@
   .studio-clock { width: min(100%, 425px); padding: 0; }
   .studio-picture { width: min(99%, 40svh, 82svh - 365px); }
   .studio-art figcaption { gap: 4px; margin-top: -7px; }
-  .studio .art-name { font-size: 14px; }
   .clock-modes button { width: 56px; height: 40px; }
   .clock-modes svg { width: 24px; height: 24px; }
   .digits { font-size: min(28cqw, 12svh); margin: 1.6svh 0 .5svh; }

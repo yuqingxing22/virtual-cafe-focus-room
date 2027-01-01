@@ -1,88 +1,83 @@
 import { useEffect, useRef } from "react";
+import { Sprite, Texture } from "pixi.js";
 import { CanvasStage, useApplication, useTick } from "../canvas/index.js";
+import { pen, ease, white } from "./drawing/pen.js";
+import { light } from "./drawing/window.js";
+import { drawBreak } from "./drawing/breaks.js";
+import { drawStudy } from "./drawing/study.js";
 
-// Coordinates in each original drawing, before the illustration is fit to its container.
-// Each pane is a rectangle of clear glass, clear of the frame, trees and reader.
-const anchors = {
-  5: { mug: [228, 875], glass: [[410, 200, 104, 220], [276, 345, 100, 88], [210, 475, 150, 91]], notes: [629, 455] },
-  6: { stars: [[909, 224], [1100, 294], [935, 391], [862, 282]], notes: [749, 414] },
-};
+function localLight() {
+  const now = new Date();
+  return light(now.getHours() + now.getMinutes() / 60);
+}
 
-function drawSteam(g, [x, y], time) {
-  for (let i = 0; i < 2; i++) {
-    const f = (time * .32 + i / 2) % 1;
-    const a = x - 9 + i * 18 + Math.sin(time * 1.5 + i) * 6;
-    const b = y - 10 - f * 55;
-    g.moveTo(a, b).bezierCurveTo(a + 22, b - 24, a - 20, b - 28, a + 4, b - 53)
-      .stroke({ color: 0x383537, width: 4, alpha: Math.sin(f * Math.PI) * .58, cap: "round" });
+function paint(canvas, scene, cut, kind) {
+  const ctx = canvas.getContext("2d");
+  const side = canvas.width / 1254;
+  ctx.setTransform(side, 0, 0, side, 0, 0);
+  ctx.clearRect(0, 0, 1254, 1254);
+  const p = pen(ctx);
+  if (cut < .62) drawStudy(p, scene, Math.min(1, cut / .56));
+  else drawBreak(p, scene, kind);
+  if (cut > .48 && cut < .84) {
+    ctx.globalAlpha = cut < .62 ? ease((cut - .48) / .14) : 1 - ease((cut - .62) / .22);
+    ctx.fillStyle = white;
+    ctx.fillRect(0, 0, 1254, 1254);
+    ctx.globalAlpha = 1;
   }
 }
 
-function drawStars(g, stars, time) {
-  stars.forEach(([x, y], i) => {
-    const pulse = (1 + Math.sin(time * 1.7 + i * 1.8)) / 2;
-    const r = 4 + pulse * (i < 2 ? 18 : 10);
-    g.moveTo(x, y - r).quadraticCurveTo(x + 2, y - 2, x + r * .82, y)
-      .quadraticCurveTo(x + 2, y + 2, x, y + r).quadraticCurveTo(x - 2, y + 2, x - r * .82, y)
-      .quadraticCurveTo(x - 2, y - 2, x, y - r).fill({ color: 0xfff7cd, alpha: pulse });
-  });
-}
-
-function drawRain(g, panes, time, level) {
-  for (const [x, y, w, h] of panes) {
-    for (let i = 0; i < Math.ceil(level * w / 9); i++) {
-      const f = (time * (.51 + (i % 3) * .19) + i * .38) % 1;
-      const a = x + (i * .618 % 1) * (w - 25) + 23 - f * 14;
-      const b = y + (h - 25) * f;
-      g.moveTo(a, b).lineTo(a - 8, b + 20)
-        .stroke({ width: 3.6, color: 0x457bab, alpha: Math.sin(f * Math.PI) * .7, cap: "round" });
-    }
-  }
-}
-
-function Lines({ id, rain, playing }) {
+// One vector surface for the moving ink. Pixi owns the clock, scene and resolution.
+function Animation({ away, ...props }) {
   const { app } = useApplication();
-  const drawing = useRef(null);
-  const clock = useRef(0);
-  useEffect(() => { app.ticker.maxFPS = 24; }, [app]);
+  const surface = useRef(null);
+  const clock = useRef({ study: 0, rest: 0, cut: away ? 1 : 0, kind: away });
   useTick((ticker) => {
-    const g = drawing.current;
-    if (!g) return;
-    clock.current += ticker.deltaMS / 1000;
-    const time = clock.current;
-    const { mug, glass, notes, stars } = anchors[id];
-    g.clear();
-    g.scale.set(app.screen.width / 1254);
-    if (mug) drawSteam(g, mug, time);
-    if (stars) drawStars(g, stars, time);
-    if (id === "6") {
-      // Dust slowly passing through the desk lamp's beam.
-      for (let i = 0; i < 9; i++) {
-        const f = (time * .14 + i * .61) % 1;
-        const x = 365 + (i * 37 % 95) + Math.sin(time * 1.2 + i) * 7;
-        g.circle(x, 620 - f * 87, 3.5).fill({ color: 0xe5ad3e, alpha: .76 * Math.sin(f * Math.PI) });
-      }
-      const f = (time + 1) % 16;
-      if (f < 1.5) {
-        const x = 924 - 66 * f;
-        const y = 244 + 51 * f;
-        g.moveTo(x, y).lineTo(x + 29, y - 23)
-          .stroke({ color: 0xfff5d1, width: 3, alpha: Math.sin(f / 1.5 * Math.PI), cap: "round" });
-      }
+    if (!surface.current) return;
+    const { canvas, sprite } = surface.current;
+    const side = app.screen.width;
+    if (!side) return;
+    sprite.width = sprite.height = side;
+    const c = clock.current;
+    const dt = Math.min(.1, ticker.deltaMS / 1000);
+    if (away) {
+      if (c.kind !== away) c.rest = 0;
+      c.kind = away;
     }
-    if (glass) drawRain(g, glass, time, rain);
-    if (playing) {
-      const f = time * .38 % 1;
-      const x = notes[0] + 36 * f;
-      const y = notes[1] - 56 * f;
-      const ink = { color: 0x241e1e, alpha: Math.sin(f * Math.PI) * .84 };
-      g.ellipse(x, y, 10, 7).fill(ink);
-      g.moveTo(x + 8, y).lineTo(x + 8, y - 33).lineTo(x + 23, y - 24).stroke({ ...ink, width: 5 });
-    }
+    c.cut = Math.max(0, Math.min(1, c.cut + (away ? 1 : -1) * dt / 3.2));
+    if (c.cut < .62) c.study += dt;
+    else c.rest += dt;
+    paint(canvas, { ...props, time: c.cut < .62 ? c.study : c.rest, sun: localLight() }, c.cut, c.kind);
+    sprite.texture.source.update();
   });
-  return <pixiGraphics ref={drawing} draw={() => {}} />;
+  useEffect(() => {
+    const canvas = document.createElement("canvas");
+    // Keep the texture frame square and scale the sprite as the viewport changes.
+    canvas.width = canvas.height = Math.min(1254, Math.max(720, Math.ceil(app.screen.width * 2)));
+    const sprite = new Sprite(Texture.from(canvas, true));
+    app.ticker.maxFPS = 24;
+    app.stage.addChild(sprite);
+    surface.current = { canvas, sprite };
+    return () => {
+      surface.current = null;
+      sprite.destroy({ texture: true, textureSource: true });
+    };
+  }, [app]);
+  return null;
+}
+
+function Still({ away }) {
+  const img = useRef(null);
+  useEffect(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1254;
+    paint(canvas, { time: 4, sun: localLight() }, 1, away);
+    img.current.src = canvas.toDataURL();
+  }, [away]);
+  return <img alt="" ref={img} className="break-still" />;
 }
 
 export default function InkEffects(props) {
-  return <CanvasStage><Lines {...props} /></CanvasStage>;
+  if (!props.animated) return props.away ? <Still away={props.away} /> : null;
+  return <CanvasStage><Animation {...props} /></CanvasStage>;
 }

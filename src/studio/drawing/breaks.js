@@ -125,21 +125,30 @@ function pour(p, pose) {
   path(`M${wx-25} ${wy+40} q19 -38 70 -44`,null,4);
 }
 
-// Both earpieces are visible from behind. Keep the nape inside the collar
-// and let the tied hair hang down the back as she looks down at the cup.
+// In this rear three-quarter view the fringe points down and left. The
+// collar stays on the shoulder line while the crown moves toward the cup.
 function pouringHead({path,oval,place}, tilt) {
-  place(922-12*tilt,440+7*tilt,-.068-.035*tilt,1,()=>{
-    path("M-44 74L-46 143Q8 172 75 133L62 77Z",white,5);
-    path("M-124 19C-147 -56 -81 -134 0 -128C82 -131 146 -65 128 14C118 80 66 118 -5 118Q-105 117 -124 19Z",ink);
-    path("M-122 22C-141 -143 105 -201 135 13L117 17C95 -153 -125 -110 -104 25Z",white,5);
-    oval(-114,42,24,41,white,5);
-    oval(128,30,21,40,white,5);
-    path("M-115 2C-93 15 -92 62 -113 82M-102 20l5 -2M-100 31l7 -2M-99 43l7 -2M-100 54l7 -2M-102 65l6 -2",null,3.4);
-    path("M-57 -60l-9 15M-49 -54l-5 10M76 -45l9 16",null,3.2,white);
-    path("M-28 100C-20 53 56 48 73 98L66 125L-19 120Z",peach,4);
-    place(24,96,.105+.028*tilt,1,()=>{
-      path("M-48 29C-37 -28 47 -27 54 39C60 99 98 197 18 212C-60 225 -70 151 -55 76Z",ink);
-      path("M-32 49q-9 31 -8 66M-27 72l-2 18M31 55q15 36 12 70",null,3.5,white);
+  const x = 864 - 12*tilt;
+  const y = 472 + 11*tilt;
+  const angle = Math.atan2(mug.y-y,mug.x-x) - Math.atan2(80,-68);
+  path(`M${x-18} ${y+59}Q${x-35} ${y+96} ${x+3} ${y+102}
+    Q${x+18} ${y+107} 880 588Q923 617 974 581
+    Q951 553 ${x+66} ${y+32}Z`,white,5);
+  place(x,y,angle,1,()=>{
+    oval(98,7,22,30,white,5);
+    // A sliver of jaw below the near ear makes the downward pitch legible.
+    path("M-89 32C-101 53 -101 72 -91 85Q-91 103 -74 106Q-49 114 -27 93L9 59Z",white,4.8);
+    path("M-104 29C-129 -24 -107 -91 -46 -116C20 -147 93 -113 113 -49C137 20 94 89 33 104Q-52 119 -104 29Z",ink);
+    path("M-95 49C-137 -19 -81 -127 8 -125Q57 -124 81 -95C8 -142 -96 -62 -78 43Z",white,5);
+    path("M-62 -41l6 -14M-53 -42l3 -7M69 -62l9 15M77 -45l4 8",null,3,white);
+    place(-79,51,-.35,1,()=>{
+      oval(0,0,32,41,white,5);
+      path("M-5 -40C29 -30 33 27 7 40M17 -27l-7 3M24 -14l-8 3M26 1l-8 2M24 16l-7 2",null,3.4);
+    });
+    path("M27 62C24 18 96 -5 112 41L99 63Z",peach,4);
+    place(73,46,-angle+.10,1,()=>{
+      path("M-36 28C-28 -20 36 -22 46 31C57 83 79 140 53 165C7 211 -49 165 -38 111Q-31 73 -36 28Z",ink);
+      path("M-17 30q-3 22 1 43M22 56q14 25 15 48",null,3.5,white);
     });
   });
 }
@@ -152,14 +161,14 @@ function brew(p, scene) {
   fillMug(p,scene.time,pose);
   path("M848 1016L819 1175H1154L1110 1028Z",ink);
   path("M1051 617C1152 617 1182 746 1189 879Q1196 967 1088 964Z",white,5);
-  path(`M865 578Q${943-8*tilt} ${544+6*tilt} 1049 588
+  path(`M855 580Q${922-8*tilt} ${538+6*tilt} 1049 588
     Q1128 618 1137 731C1138 821 1126 903 1153 1018Q1167 1067 1132 1084
     Q1000 1125 818 1080Q797 1067 812 1012Q833 935 815 850L799 695Q800 608 865 578Z`,white,5);
   path("M1138 780q-1 -61 -32 -97M1115 727l-16 -24M820 1027l24 -52M1110 1001l8 30M832 1056q36 12 101 12",null,4);
-  path("M866 578Q946 633 1020 583",null,4);
+  path("M865 581Q906 631 982 585",null,4);
   pour(p,pose);
   // Shoulder, upper sleeve and elbow form a single open contour.
-  path(`M866 578Q789 ${600-12*tilt} ${ex-26} ${ey-161}
+  path(`M855 580Q789 ${600-12*tilt} ${ex-26} ${ey-161}
     C${ex-51} ${ey-72} ${ex-70} ${ey+15} ${ex-31} ${ey+40}
     C${ex+33} ${ey+83} ${ex+77} ${ey+4} 870 714`,white,5);
   path(`M${ex-26} ${ey-161}l-5 39M${ex-26} ${ey+21}q13 12 27 10M844 ${622-12*tilt}q-18 23 -24 43`,null,4);

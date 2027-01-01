@@ -11,7 +11,7 @@ function ToolPanel({ active, t, close, reduced, children }) {
   const present = useIsPresent();
   const pull = useMotionValue(0);
   const index = tools.indexOf(active);
-  const folded = reduced ? { opacity: 0 } : { opacity: 0, scale: .84, x: -12 };
+  const folded = reduced ? { opacity: 0 } : { opacity: 0, scale: .96, x: -6 };
 
   useLayoutEffect(() => {
     pull.set(0);
@@ -31,7 +31,7 @@ function ToolPanel({ active, t, close, reduced, children }) {
           if (offset.y > 65 || (offset.y > 16 && velocity.y > 450)) close();
           else animate(pull, 0, SPRING.press);
         }}>
-        <h2 id="tool-title" ref={heading} tabIndex={-1}><Doodle name={active} />{t[active]}</h2>
+        <h2 id="tool-title" ref={heading} tabIndex={-1}>{t[active]}</h2>
         <button className="ink-icon" onClick={close} aria-label={t.close}><X size={20} /></button>
       </motion.div>
       <motion.div className="tool-content" key={active} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
@@ -86,7 +86,7 @@ export function StudioDock({ active, show, label, t, soundOn, musicOn, reduced, 
         data-on={key === "sound" ? soundOn : key === "music" && musicOn}>
         {(hover || active) === key && <motion.span className="dock-lens" layoutId="dock-lens"
           transition={SPRING.press} />}
-        <motion.span className="tool-icon" animate={!reduced && hover === key ? { y: -3, scale: 1.13 } : { y: 0, scale: 1 }}
+        <motion.span className="tool-icon" animate={!reduced && hover === key ? { y: -1, scale: 1.08 } : { y: 0, scale: 1 }}
           transition={SPRING.press}><Doodle name={key} /></motion.span>
       </motion.button>)}
       <button className="fold-dock" aria-label={hidden ? t.expand : t.fold} data-tip={hidden ? t.expand : t.fold}

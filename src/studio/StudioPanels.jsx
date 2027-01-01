@@ -112,7 +112,7 @@ function Memo({ t }) {
   const [failed, setFailed] = useState(false);
   return <>
     <label className="memo-field">
-      <PencilLine size={23} />
+      <PencilLine size={18} />
       <textarea rows="2" maxLength={360} aria-label={t.note} placeholder={t.note}
         defaultValue={readStored(key, "", () => true)}
         onChange={(e) => {
@@ -130,19 +130,20 @@ export function Journal({ visits, copy, t, lang }) {
   const today = new Date().toDateString();
   const minutes = visits.reduce((sum, v) => sum + (new Date(v.at).toDateString() === today ? v.minutes : 0), 0);
   return <>
-    <div className="studio-row memo-date">
-      <span>{t.today} · {new Date().toLocaleDateString(lang, { month: "short", day: "numeric" })}</span>
-      <strong>{formatMinutes(minutes, copy)}</strong>
+    <div className="memo-date">
+      <small>{t.today} · {new Date().toLocaleDateString(lang, { month: "short", day: "numeric" })}</small>
+      <div><strong>{minutes}</strong> {copy.minuteShort}</div>
     </div>
+    {visits.length > 0 && <StampCard Stamp={Coffee} visits={visits} copy={copy} />}
     <Memo t={t} />
-    <StampCard Stamp={Coffee} visits={visits} copy={copy} />
-    {!visits.length && <p>{t.noEntries}</p>}
-    {visits.slice(-10).reverse().map((visit, i) =>
-      <div className="studio-row log-line" key={i}>
-        <small>{new Date(visit.at).toLocaleDateString(lang, { month: "short", day: "numeric" })}</small>
-        <span>{visit.task || t.focus}</span>
-        <strong>{formatMinutes(visit.minutes, copy)}</strong>
-      </div>)}
+    {visits.length ? <div className="studio-history">
+      {visits.slice(-10).reverse().map((visit, i) =>
+        <div className="studio-row log-line" key={i}>
+          <small>{new Date(visit.at).toLocaleDateString(lang, { month: "short", day: "numeric" })}</small>
+          <span>{visit.task || t.focus}</span>
+          <strong>{formatMinutes(visit.minutes, copy)}</strong>
+        </div>)}
+    </div> : <small className="empty-history">{t.noEntries}</small>}
   </>;
 }
 
@@ -152,15 +153,20 @@ export function Duration({ copy, t, minutes, save, ink, roomColor }) {
   const [value, setValue] = useState(String(minutes));
   const [color, setColor] = useState(ink);
   const valid = Number.isInteger(Number(value)) && Number(value) >= 5 && Number(value) <= 180;
-  return <>
-    <div className="timer-tuner" style={{ "--accent": inks[color] || roomColor }}>
-      <output>{value || "—"} <small>{t.length}</small></output>
+  return <form className="duration-settings" style={{ "--accent": inks[color] || roomColor }}
+    onSubmit={(e) => { e.preventDefault(); if (valid) save(Number(value), color); }}>
+    <div className="timer-tuner">
+      <label>
+        <input type="number" min="5" max="180" step="1" aria-label={copy.durationAria} aria-invalid={!valid}
+          inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
+        <small>{t.length}</small>
+      </label>
       <input type="range" min="5" max="180" step="1" aria-label={t.length}
         value={valid ? value : minutes} onChange={(e) => setValue(e.target.value)} />
     </div>
     <div className="studio-presets">
       {[5, 15, 25, 45, 60, 90].map((n) =>
-        <button key={n} aria-pressed={Number(value) === n} onClick={() => setValue(String(n))}>
+        <button key={n} type="button" aria-pressed={Number(value) === n} onClick={() => setValue(String(n))}>
           {n} {copy.minuteShort}
         </button>)}
     </div>
@@ -170,14 +176,9 @@ export function Duration({ copy, t, minutes, save, ink, roomColor }) {
         {color === i && <Check size={20} />}
       </button>)}
     </div>
-    <form className="studio-row" onSubmit={(e) => { e.preventDefault(); if (valid) save(Number(value), color); }}>
-      <input type="number" min="5" max="180" step="1" aria-label={copy.durationAria} aria-invalid={!valid}
-        inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} />
-      <span>{copy.minutes}</span>
-      <button className="studio-button" disabled={!valid}>{t.save}</button>
-    </form>
     {!valid && <small role="alert">{copy.durationHint(5, 180)}</small>}
-  </>;
+    <button className="studio-button" disabled={!valid}>{t.save}</button>
+  </form>;
 }
 
 export function Preferences({ copy, t, lang, setLang, animated, setAnimated, reduced, busy, update }) {

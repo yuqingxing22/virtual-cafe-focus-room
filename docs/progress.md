@@ -65,6 +65,8 @@
 
 ### 2026-12-31
 
+- Focus Studio 界面精简。保留手绘壁纸、侧栏图标和滑动唱片。计时器直接排在留白中，个人照片上加磨玻璃底。专注记录使用同一套玻璃面板，有记录时才显示集点进度。笔记和混音的本机存储键不变。Mac 桌面展示时隐藏不可点击的控件，先收起计时器可只看壁纸。试字间 #7 DM Sans 用于字标和英文界面，来源和 OFL 在 `public/fonts/DMSans`，计时使用系统等宽数字。样式在 `src/styles/studio.css` 和 `src/styles/studio-paper.css`。冒烟测试补充空记录、当日时长和预设、刻度、数字输入同步。
+
 - Focus Studio 桌面工作室。桌面左侧和手机顶部是可折叠的手绘图标栏。计时纸支持收起、刻度尺和荧光笔配色。六台爵士可横滑选封套，点击播放。便签保存在本机。导入的 JPEG、PNG、WebP 在 IndexedDB 管理，不传到网站，每张照片都有独立混音。更新内置图时维持原编号，追加 `useStudioSound.js` 的 ROOMS、双语名称和相应画布效果。正式构建由 VITE_APP_VERSION 输出版本标记，空闲时可通过设置更新。试字间 #12 Playfair Display Italic、#607 Faculty Glyphic 和 #14 小赖字体的 UI 子集均本地托管，许可、来源与摘要在 `public/fonts`。交互检查见 `scripts/smoke-test/studio.mjs`。
 
 - 新增 Focus Studio 的 macOS 在线客户端源码和耳机猫图标。构建、桌面层切换和本机验证见 `macOS/README.md`。网站更新会在下次载入时进入客户端，无需为每次壁纸更新重发原生包。已在 Apple Silicon 构建并用独立 WKWebView 验证首页和 IndexedDB。
@@ -169,7 +171,7 @@
 
 ## 待办
 
-- macOS 目前提供本机构建包。公开分发前需处理 Developer ID 签名和公证。
+- macOS 目前提供本机构建包。桌面显示的调整随网站发布，客户端无需重装。公开分发前需处理 Developer ID 签名和公证。
 
 - Studio 的 Spotify 站内播放待用户确认第三方播放器后再接入。目前支持打开歌曲、专辑或歌单链接。用户选择去 Spotify 后，可在另一个标签或 Spotify 应用控制音乐。
 

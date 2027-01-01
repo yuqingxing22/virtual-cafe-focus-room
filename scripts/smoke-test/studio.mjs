@@ -80,6 +80,8 @@ try {
   await click("Previous station");
   await click("Focus log");
   assert.equal(await button("Focus log").getAttribute("aria-expanded"), "true");
+  await page.locator(".empty-history").waitFor();
+  assert.equal(await page.locator(".stamp-card").count(), 0);
   await page.locator(".memo-field textarea").fill("Read chapter 3");
   await close();
   assert(await button("Focus log").evaluate((el) => document.activeElement === el));
@@ -113,9 +115,17 @@ try {
   await close();
   console.log("PASS  ASMR and time slot per wallpaper, reload and reset");
   await click("Set timer");
-  await page.getByRole("spinbutton").fill("4");
+  const duration = page.getByRole("spinbutton");
+  const ruler = page.getByRole("slider", { name: "Minutes", exact: true });
+  await ruler.press("End");
+  assert.equal(await duration.inputValue(), "180");
+  await duration.fill("37");
+  assert.equal(await ruler.inputValue(), "37");
+  await duration.fill("4");
   assert(await button("Save").isDisabled());
   await click("45 min");
+  assert.equal(await duration.inputValue(), "45");
+  assert.equal(await ruler.inputValue(), "45");
   await click("Save");
   await click("Start");
   await fastForward(75);
@@ -150,6 +160,7 @@ try {
   await page.getByText("Focus complete", { exact: false }).first().waitFor();
   await click("Focus log");
   assert.equal(await page.locator(".stamp.filled").count(), 1);
+  assert.equal(await page.locator(".memo-date strong").textContent(), "45");
   await close();
   await click("Short break");
   await click("Start break");
